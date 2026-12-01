@@ -1,11 +1,19 @@
 {
-	"name": "gemstone-store",
+	"dependencies": {
+		"@nestjs/mapped-types": "*"
+	},
+	"name": "gemstore",
 	"version": "1.0.0",
 	"description": "",
-	"main": "index.js",
 	"scripts": {
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"dev": "pnpm dev:api && pnpm dev:web",
+		"dev:api": "pnpm --dir api start:dev",
+		"dev:web": "pnpm --dir web dev",
+		"install:api": "pnpm --dir api install",
+		"install:web": "pnpm --dir web install",
+		"install:all": "pnpm install && pnpm install:api && pnpm install:web"
 	},
 	"keywords": [],
 	"author": "",

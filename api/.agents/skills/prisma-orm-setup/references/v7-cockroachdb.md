@@ -30,10 +30,10 @@ import 'dotenv/config'
 import { defineConfig, env } from 'prisma/config'
 
 export default defineConfig({
-  schema: 'prisma/schema.prisma',
-  datasource: {
-    url: env('DATABASE_URL'),
-  },
+	schema: 'prisma/schema.prisma',
+	datasource: {
+		url: env('DATABASE_URL'),
+	},
 })
 ```
 
@@ -52,6 +52,7 @@ Note: CockroachDB uses the PostgreSQL wire protocol, so the URL often looks like
 Use a driver adapter for the standard SQL workflow. CockroachDB is PostgreSQL-compatible, so use the PostgreSQL adapter.
 
 1. Install adapter and driver:
+
    ```bash
    npm install @prisma/adapter-pg@7 pg
    ```
@@ -87,6 +88,7 @@ model User {
 ## Common Issues
 
 ### Schema Introspection
+
 Always use `provider = "cockroachdb"` to ensure correct type mapping during `db pull`.
 
 ## References

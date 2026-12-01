@@ -99,27 +99,30 @@ datasource db {
 
 ```typescript
 export default defineConfig({
-  datasource: {
-    url: env('DATABASE_URL'),
-    directUrl: env('DIRECT_URL'),
-    shadowDatabaseUrl: env('SHADOW_DATABASE_URL'),
-  },
+	datasource: {
+		url: env('DATABASE_URL'),
+		directUrl: env('DIRECT_URL'),
+		shadowDatabaseUrl: env('SHADOW_DATABASE_URL'),
+	},
 })
 ```
 
 ## After Schema Changes
 
 1. Run `prisma generate`:
+
    ```bash
    npx prisma generate
    ```
 
 2. Update imports throughout your codebase:
+
    ```typescript
    import { PrismaClient } from '../generated/prisma/client'
    ```
 
 3. Update `.gitignore` if you manage this manually:
+
    ```
    /generated/prisma
    ```
@@ -129,8 +132,8 @@ export default defineConfig({
    import { Prisma } from '../generated/prisma/client'
 
    const userSelect = {
-     id: true,
-     email: true,
+   	id: true,
+   	email: true,
    } satisfies Prisma.UserSelect
    ```
 

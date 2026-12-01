@@ -19,7 +19,7 @@ If the project already uses one, keep it.
 ## Drizzle
 
 ```typescript
-DrizzleModule.forRoot({ drizzle, connection }); // drizzle(): your driver's, e.g. from 'drizzle-orm/libsql'
+DrizzleModule.forRoot({ drizzle, connection }) // drizzle(): your driver's, e.g. from 'drizzle-orm/libsql'
 ```
 
 then `@InjectDrizzle() private readonly db: LibSQLDatabase` (type from the driver's entry point) in any provider; no `forFeature()`. The client closes on `app.close()`/shutdown hooks. Tables are plain objects: `sqliteTable('notes', {...})`, types from `$inferSelect`/`$inferInsert`. Migrations: `drizzle-kit generate` then `drizzle-kit migrate`, or `migrate()` from the driver's `/migrator` at startup.

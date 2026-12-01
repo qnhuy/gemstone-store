@@ -7,28 +7,28 @@ Docs: https://docs.nestjs.com/application/configuration.md, https://docs.nestjs.
 ## main.ts
 
 ```typescript
-import { ConsoleLogger } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import type { NestExpressApplication } from '@nestjs/platform-express';
-import { AppModule } from './app.module.js';
-import { ObserveInstrument } from './observe.js';
+import { ConsoleLogger } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import type { NestExpressApplication } from '@nestjs/platform-express'
+import { AppModule } from './app.module.js'
+import { ObserveInstrument } from './observe.js'
 
 const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-  instrument: ObserveInstrument, // with an explicit adapter, these options are the THIRD argument
-  logger: new ConsoleLogger({
-    json: true,
-    logLevels: ['log', 'warn', 'error', 'fatal'],
-    redact: ['password', 'authorization'],
-  }),
-});
-app.set('trust proxy', 1);
-app.enableShutdownHooks();
+	instrument: ObserveInstrument, // with an explicit adapter, these options are the THIRD argument
+	logger: new ConsoleLogger({
+		json: true,
+		logLevels: ['log', 'warn', 'error', 'fatal'],
+		redact: ['password', 'authorization'],
+	}),
+})
+app.set('trust proxy', 1)
+app.enableShutdownHooks()
 
-const server = app.getHttpServer();
-server.keepAliveTimeout = 65_000; // longer than the load balancer's idle timeout (AWS ALB: 60 s); Node's default is 5 s
-server.headersTimeout = 66_000; // must stay above keepAliveTimeout
+const server = app.getHttpServer()
+server.keepAliveTimeout = 65_000 // longer than the load balancer's idle timeout (AWS ALB: 60 s); Node's default is 5 s
+server.headersTimeout = 66_000 // must stay above keepAliveTimeout
 
-await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
+await app.listen(process.env.PORT ?? 3000, '0.0.0.0')
 ```
 
 ## Observe
@@ -55,15 +55,15 @@ Checked with `enabled: false`: the app starts, logs `Observe is disabled (enable
 
 ```json
 {
-  "level": "log",
-  "message": "Listing things",
-  "context": "ThingsController",
-  "params": {
-    "userId": 1,
-    "password": "[REDACTED]",
-    "headers": { "authorization": "[REDACTED]" }
-  },
-  "traceId": "abc-123"
+	"level": "log",
+	"message": "Listing things",
+	"context": "ThingsController",
+	"params": {
+		"userId": 1,
+		"password": "[REDACTED]",
+		"headers": { "authorization": "[REDACTED]" }
+	},
+	"traceId": "abc-123"
 }
 ```
 
@@ -107,21 +107,19 @@ Module options (`forRoot({...})`) are evaluated when the file is imported. To re
 
 ```typescript
 // rate-limit.module.ts
-import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { Module } from '@nestjs/common'
+import { APP_GUARD } from '@nestjs/core'
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 
 // Imported after AuthenticationModule: global guards run in module order, so request.user is set here.
 @Module({
-  imports: [
-    ThrottlerModule.forRoot({
-      throttlers: [
-        { ttl: 60_000, limit: Number(process.env.THROTTLE_LIMIT ?? 100) },
-      ],
-      getTracker: (req) => (req.user ? `user:${req.user.id}` : `ip:${req.ip}`),
-    }),
-  ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+	imports: [
+		ThrottlerModule.forRoot({
+			throttlers: [{ ttl: 60_000, limit: Number(process.env.THROTTLE_LIMIT ?? 100) }],
+			getTracker: (req) => (req.user ? `user:${req.user.id}` : `ip:${req.ip}`),
+		}),
+	],
+	providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class RateLimitModule {}
 ```
@@ -137,58 +135,54 @@ Checked: with a limit of 3, user A's 4th request is a 429 with `Retry-After: 60`
 ## Health and readiness
 
 ```typescript
-import { Controller, Get, Injectable } from '@nestjs/common';
-import { InjectDrizzle } from '@nestjs/drizzle';
-import {
-  HealthCheck,
-  HealthCheckService,
-  HealthIndicatorService,
-} from '@nestjs/terminus';
-import { sql } from 'drizzle-orm';
+import { Controller, Get, Injectable } from '@nestjs/common'
+import { InjectDrizzle } from '@nestjs/drizzle'
+import { HealthCheck, HealthCheckService, HealthIndicatorService } from '@nestjs/terminus'
+import { sql } from 'drizzle-orm'
 
 @Injectable()
 export class DatabaseHealthIndicator {
-  constructor(
-    private readonly indicators: HealthIndicatorService,
-    @InjectDrizzle() private readonly db: Database,
-  ) {}
+	constructor(
+		private readonly indicators: HealthIndicatorService,
+		@InjectDrizzle() private readonly db: Database,
+	) {}
 
-  isHealthy(key: string) {
-    // Return nothing from attempt(): its result is copied into the response body.
-    return this.indicators
-      .check(key)
-      .attempt(async () => {
-        await this.db.run(sql`select 1`);
-      })
-      .withTimeout('1s');
-  }
+	isHealthy(key: string) {
+		// Return nothing from attempt(): its result is copied into the response body.
+		return this.indicators
+			.check(key)
+			.attempt(async () => {
+				await this.db.run(sql`select 1`)
+			})
+			.withTimeout('1s')
+	}
 }
 
 @Public()
 @SkipThrottle()
 @Controller()
 export class HealthController {
-  constructor(
-    private readonly health: HealthCheckService,
-    private readonly database: DatabaseHealthIndicator,
-  ) {}
+	constructor(
+		private readonly health: HealthCheckService,
+		private readonly database: DatabaseHealthIndicator,
+	) {}
 
-  @Get('health') live() {
-    return { status: 'ok' };
-  } // liveness: no dependencies; a restart doesn't fix a database
+	@Get('health') live() {
+		return { status: 'ok' }
+	} // liveness: no dependencies; a restart doesn't fix a database
 
-  @Get('ready')
-  @HealthCheck()
-  ready() {
-    return this.health.check([() => this.database.isHealthy('database')]);
-  } // 503 when a check fails
+	@Get('ready')
+	@HealthCheck()
+	ready() {
+		return this.health.check([() => this.database.isHealthy('database')])
+	} // 503 when a check fails
 }
 
 // health.module.ts
 @Module({
-  imports: [TerminusModule.forRoot({ gracefulShutdownTimeoutMs: 2000 })],
-  controllers: [HealthController],
-  providers: [DatabaseHealthIndicator],
+	imports: [TerminusModule.forRoot({ gracefulShutdownTimeoutMs: 2000 })],
+	controllers: [HealthController],
+	providers: [DatabaseHealthIndicator],
 })
 export class HealthModule {}
 ```
@@ -199,25 +193,25 @@ Checked: `/ready` answers `{"status":"ok","info":{"database":{"responseTime":1,"
 
 ```typescript
 // main.ts
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 
 const config = new DocumentBuilder()
-  .setTitle('Orders API')
-  .setVersion('1.0')
-  .addBearerAuth()
-  .build();
+	.setTitle('Orders API')
+	.setVersion('1.0')
+	.addBearerAuth()
+	.build()
 const documentFactory = () => {
-  const document = SwaggerModule.createDocument(app, config);
-  // setup() serves the document outside Nest's router, so it isn't listed: add its own route.
-  document.paths['/docs-json'] = {
-    get: {
-      summary: 'This OpenAPI document',
-      responses: { '200': { description: 'The document' } },
-    },
-  };
-  return document;
-};
-SwaggerModule.setup('docs', app, documentFactory); // JSON at /docs-json by default (jsonDocumentUrl to change it)
+	const document = SwaggerModule.createDocument(app, config)
+	// setup() serves the document outside Nest's router, so it isn't listed: add its own route.
+	document.paths['/docs-json'] = {
+		get: {
+			summary: 'This OpenAPI document',
+			responses: { '200': { description: 'The document' } },
+		},
+	}
+	return document
+}
+SwaggerModule.setup('docs', app, documentFactory) // JSON at /docs-json by default (jsonDocumentUrl to change it)
 ```
 
 - Checked: without the added entry, the JSON document's `paths` doesn't contain its own route.
@@ -229,16 +223,16 @@ SwaggerModule.setup('docs', app, documentFactory); // JSON at /docs-json by defa
 
 ```typescript
 // main.ts
-app.enableShutdownHooks();
+app.enableShutdownHooks()
 ```
 
 ```typescript
 @Injectable()
 export class EventsService implements BeforeApplicationShutdown {
-  private readonly bus = new Subject<AppEvent>();
-  beforeApplicationShutdown() {
-    this.bus.complete(); // ends open SSE responses, so the HTTP server can close
-  }
+	private readonly bus = new Subject<AppEvent>()
+	beforeApplicationShutdown() {
+		this.bus.complete() // ends open SSE responses, so the HTTP server can close
+	}
 }
 ```
 

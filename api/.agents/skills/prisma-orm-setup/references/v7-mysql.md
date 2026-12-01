@@ -31,10 +31,10 @@ import 'dotenv/config'
 import { defineConfig, env } from 'prisma/config'
 
 export default defineConfig({
-  schema: 'prisma/schema.prisma',
-  datasource: {
-    url: env('DATABASE_URL'),
-  },
+	schema: 'prisma/schema.prisma',
+	datasource: {
+		url: env('DATABASE_URL'),
+	},
 })
 ```
 
@@ -63,6 +63,7 @@ mysql://USER:PASSWORD@HOST:PORT/DATABASE
 Use a driver adapter for the standard SQL workflow.
 
 1. Install adapter and driver:
+
    ```bash
    npm install @prisma/adapter-mariadb@7 mariadb
    ```
@@ -75,12 +76,12 @@ Use a driver adapter for the standard SQL workflow.
    import { PrismaMariaDb } from '@prisma/adapter-mariadb'
 
    const adapter = new PrismaMariaDb({
-     host: 'localhost',
-     port: 3306,
-     connectionLimit: 5,
-     user: process.env.MYSQL_USER,
-     password: process.env.MYSQL_PASSWORD,
-     database: process.env.MYSQL_DATABASE,
+   	host: 'localhost',
+   	port: 3306,
+   	connectionLimit: 5,
+   	user: process.env.MYSQL_USER,
+   	password: process.env.MYSQL_PASSWORD,
+   	database: process.env.MYSQL_DATABASE,
    })
 
    const prisma = new PrismaClient({ adapter })
@@ -95,7 +96,7 @@ import { PrismaClient } from '../generated/client'
 import { PrismaMariaDb } from '@prisma/adapter-mariadb'
 
 const adapter = new PrismaMariaDb(process.env.DATABASE_URL!, {
-  useTextProtocol: true,
+	useTextProtocol: true,
 })
 
 const prisma = new PrismaClient({ adapter })
@@ -123,6 +124,7 @@ datasource db {
 Set `connectionLimit` on `PrismaMariaDb`, as in the example above. The Prisma 6 `connection_limit` URL parameter does not configure the Prisma 7 adapter pool.
 
 ### JSON Support
+
 MySQL 5.7+ supports JSON. MariaDB 10.2+ supports JSON (as an alias for LONGTEXT with check constraints). Prisma handles this, but verify your version.
 
 ## References
