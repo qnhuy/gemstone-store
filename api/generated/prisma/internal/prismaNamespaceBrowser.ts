@@ -52,7 +52,10 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Product: 'Product',
-  ProductImage: 'ProductImage'
+  ProductVariant: 'ProductVariant',
+  GemstoneDetail: 'GemstoneDetail',
+  JewelryDetail: 'JewelryDetail',
+  User: 'User'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -73,15 +76,16 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const ProductScalarFieldEnum = {
   id: 'id',
-  title: 'title',
+  name: 'name',
   description: 'description',
-  price: 'price',
-  discountPercentage: 'discountPercentage',
-  rating: 'rating',
-  stock: 'stock',
-  sku: 'sku',
+  slug: 'slug',
   weight: 'weight',
-  minimumOrderQuantity: 'minimumOrderQuantity',
+  origin: 'origin',
+  priceOnRequest: 'priceOnRequest',
+  type: 'type',
+  status: 'status',
+  tier: 'tier',
+  images: 'images',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -89,15 +93,66 @@ export const ProductScalarFieldEnum = {
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
 
 
-export const ProductImageScalarFieldEnum = {
+export const ProductVariantScalarFieldEnum = {
   id: 'id',
   productId: 'productId',
-  url: 'url',
+  isDefault: 'isDefault',
+  price: 'price',
+  currency: 'currency',
+  image: 'image',
+  sku: 'sku',
+  stock: 'stock',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
-export type ProductImageScalarFieldEnum = (typeof ProductImageScalarFieldEnum)[keyof typeof ProductImageScalarFieldEnum]
+export type ProductVariantScalarFieldEnum = (typeof ProductVariantScalarFieldEnum)[keyof typeof ProductVariantScalarFieldEnum]
+
+
+export const GemstoneDetailScalarFieldEnum = {
+  productId: 'productId',
+  type: 'type',
+  shape: 'shape',
+  caratWeight: 'caratWeight',
+  colorGrade: 'colorGrade',
+  treatment: 'treatment',
+  certificateLab: 'certificateLab',
+  certificateNumber: 'certificateNumber'
+} as const
+
+export type GemstoneDetailScalarFieldEnum = (typeof GemstoneDetailScalarFieldEnum)[keyof typeof GemstoneDetailScalarFieldEnum]
+
+
+export const JewelryDetailScalarFieldEnum = {
+  productId: 'productId',
+  size: 'size',
+  chainLengthMm: 'chainLengthMm',
+  type: 'type',
+  metalType: 'metalType',
+  claspType: 'claspType'
+} as const
+
+export type JewelryDetailScalarFieldEnum = (typeof JewelryDetailScalarFieldEnum)[keyof typeof JewelryDetailScalarFieldEnum]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
+  firstName: 'firstName',
+  middleName: 'middleName',
+  lastName: 'lastName',
+  email: 'email',
+  hashPassword: 'hashPassword',
+  phonePrefix: 'phonePrefix',
+  phoneNumber: 'phoneNumber',
+  getNotify: 'getNotify',
+  googleSubject: 'googleSubject',
+  avatarUrl: 'avatarUrl',
+  birthday: 'birthday',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -114,4 +169,12 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

@@ -47,7 +47,22 @@ export { Prisma }
  */
 export type Product = Prisma.ProductModel
 /**
- * Model ProductImage
+ * Model ProductVariant
  * 
  */
-export type ProductImage = Prisma.ProductImageModel
+export type ProductVariant = Prisma.ProductVariantModel
+/**
+ * Model GemstoneDetail
+ * 
+ */
+export type GemstoneDetail = Prisma.GemstoneDetailModel
+/**
+ * Model JewelryDetail
+ * 
+ */
+export type JewelryDetail = Prisma.JewelryDetailModel
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel

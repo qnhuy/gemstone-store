@@ -12,31 +12,106 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ProductType {
+  JEWELRY
+  GEMSTONE
+}
+
+enum ProductTier {
+  NORMAL
+  HIGH
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+}
+
+enum JewelryType {
+  NECKLACE
+  BRACELET
+  RING
+}
+
 model Product {
-  id                   String         @id @default(ulid())
-  title                String
-  description          String
-  price                Decimal
-  discountPercentage   Decimal        @map("discount_percentage")
-  rating               Decimal
-  stock                Int
-  sku                  String
-  weight               Decimal
-  minimumOrderQuantity Int            @default(1) @map("minium_order_quantity")
-  createdAt            DateTime       @default(now()) @map("created_at")
-  updatedAt            DateTime       @updatedAt @map("updated_at")
-  productImages        ProductImage[]
+  id             String        @id @default(uuid()) @db.Uuid
+  name           String        @unique
+  description    String?
+  slug           String        @unique
+  weight         Decimal       @db.Decimal(12, 2)
+  origin         String?
+  priceOnRequest Boolean       @default(false) @map("price_on_request")
+  type           ProductType   @default(GEMSTONE)
+  status         ProductStatus @default(DRAFT)
+  tier           ProductTier   @default(NORMAL)
+  images         String[]
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  productVariants ProductVariant[]
+  gemstoneDetails GemstoneDetail?
+  jewelryDetails  JewelryDetail?
 
   @@map("products")
 }
 
-model ProductImage {
-  id        String   @id @default(uuid())
+model ProductVariant {
+  id        String   @id @default(uuid()) @db.Uuid
   productId String   @map("product_id") @db.Uuid
-  product   Product  @relation(fields: [productId], references: [id])
-  url       String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  isDefault Boolean  @default(false) @map("is_default")
+  price     Decimal? @db.Decimal(12, 2)
+  currency  String   @default("USD")
+  image     String?
+  sku       String?  @unique
+  stock     Int      @default(0)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@map("product_images")
+  @@map("product_variants")
+}
+
+model GemstoneDetail {
+  productId         String  @id @map("product_id") @db.Uuid
+  product           Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type              String
+  shape             String
+  caratWeight       Float   @map("carat_weight")
+  colorGrade        String? @map("color_grade")
+  treatment         String?
+  certificateLab    String? @map("certificate_lab")
+  certificateNumber String? @unique @map("certificate_number")
+
+  @@map("gemstone_details")
+}
+
+model JewelryDetail {
+  productId     String      @id @map("product_id") @db.Uuid
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size          Float
+  chainLengthMm Float?      @map("chain_length_mm")
+  type          JewelryType
+  metalType     String      @map("metal_type")
+  claspType     String?     @map("clasp_type") // Relevant for NECKLACE / BRACELET
+
+  @@map("jewelry_details")
+}
+
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  firstName     String    @map("first_name")
+  middleName    String?   @map("middle_name")
+  lastName      String    @map("last_name")
+  email         String    @unique
+  hashPassword  String    @map("hash_password")
+  phonePrefix   String    @map("phone_prefix")
+  phoneNumber   String    @map("phone_number")
+  getNotify     Boolean   @default(false) @map("get_notify")
+  googleSubject String?   @unique @map("google_subject")
+  avatarUrl     String?   @map("avatar_url")
+  birthday      DateTime?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@map("users")
 }

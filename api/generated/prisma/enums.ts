@@ -9,7 +9,34 @@
 * 🟢 You can import this file directly.
 */
 
+export const ProductType = {
+  JEWELRY: 'JEWELRY',
+  GEMSTONE: 'GEMSTONE'
+} as const
+
+export type ProductType = (typeof ProductType)[keyof typeof ProductType]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const ProductTier = {
+  NORMAL: 'NORMAL',
+  HIGH: 'HIGH'
+} as const
+
+export type ProductTier = (typeof ProductTier)[keyof typeof ProductTier]
+
+
+export const ProductStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE'
+} as const
+
+export type ProductStatus = (typeof ProductStatus)[keyof typeof ProductStatus]
+
+
+export const JewelryType = {
+  NECKLACE: 'NECKLACE',
+  BRACELET: 'BRACELET',
+  RING: 'RING'
+} as const
+
+export type JewelryType = (typeof JewelryType)[keyof typeof JewelryType]
