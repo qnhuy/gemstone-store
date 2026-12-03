@@ -27,7 +27,6 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
 	return (
 		<html
 			lang='en'
-			suppressHydrationWarning
 			className={cn(
 				'h-full',
 				'antialiased',

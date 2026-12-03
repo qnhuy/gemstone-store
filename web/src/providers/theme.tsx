@@ -1,60 +1,57 @@
 'use client'
 
-import { STORAGE_KEYS, THEMES, Theme } from '@/constants'
-import { createContext, useContext, useLayoutEffect, useSyncExternalStore } from 'react'
+import { STORAGE_KEYS, THEMES } from '@/constants'
+import { ThemeProvider as NextThemeProvider } from '@wrksz/themes/next'
+import { useTheme as useNextTheme } from '@wrksz/themes/client'
+import { useLayoutEffect } from 'react'
 
-interface ThemeContextValue {
-	theme: Theme
-	toggleTheme: () => void
-}
-
-const ThemeContext = createContext<ThemeContextValue>({
-	theme: THEMES.LIGHT,
-	toggleTheme: () => {},
-})
-
-function useTheme() {
-	return useContext(ThemeContext)
-}
-
-function getServerSnapshot(): Theme {
-	return THEMES.LIGHT
-}
-
-function getSnapshot(): Theme {
-	const saved = localStorage.getItem(STORAGE_KEYS.THEME) as Theme | undefined
-	if (saved && Object.values(THEMES).includes(saved)) {
-		return saved
+function getIsDark(resolvedTheme?: string): boolean {
+	if (resolvedTheme) {
+		return resolvedTheme === THEMES.DARK
 	}
 
-	return window.matchMedia(`(prefers-color-scheme: dark)`).matches ? THEMES.DARK : THEMES.LIGHT
+	const saved = localStorage.getItem(STORAGE_KEYS.THEME)
+	if (saved === THEMES.DARK) return true
+	if (saved === THEMES.LIGHT) return false
+
+	return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-function subscribe(callback: () => void) {
-	window.addEventListener(THEMES.CHANGE_EVENT, callback)
-	const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-	mediaQuery.addEventListener('change', callback)
-
-	return () => {
-		window.removeEventListener(THEMES.CHANGE_EVENT, callback)
-		mediaQuery.removeEventListener('change', callback)
-	}
-}
-
-function ThemeProvider({ children }: { children: React.ReactNode }) {
-	const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+// Đồng bộ lại class 'dark' trước khi paint khi đổi [locale] làm layout re-render
+function ThemeClassSync() {
+	const { resolvedTheme } = useNextTheme()
 
 	useLayoutEffect(() => {
-		document.documentElement.classList.toggle(THEMES.DARK, theme === THEMES.DARK)
+		document.documentElement.classList.toggle(THEMES.DARK, getIsDark(resolvedTheme))
 	})
 
-	const toggleTheme = () => {
-		const next = theme === THEMES.DARK ? THEMES.LIGHT : THEMES.DARK
-		localStorage.setItem(STORAGE_KEYS.THEME, next)
-		window.dispatchEvent(new Event(THEMES.CHANGE_EVENT))
-	}
-
-	return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>
+	return null
 }
 
-export { useTheme, ThemeProvider }
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+	return (
+		<NextThemeProvider
+			attribute='class'
+			defaultTheme='system'
+			enableSystem
+			disableTransitionOnChange
+			storageKey={STORAGE_KEYS.THEME}>
+			<ThemeClassSync />
+			{children}
+		</NextThemeProvider>
+	)
+}
+
+export function useTheme() {
+	const { resolvedTheme, setTheme } = useNextTheme()
+	const theme = resolvedTheme === THEMES.DARK ? THEMES.DARK : THEMES.LIGHT
+
+	function toggleTheme() {
+		setTheme(theme === THEMES.DARK ? THEMES.LIGHT : THEMES.DARK)
+	}
+
+	return {
+		theme,
+		toggleTheme,
+	}
+}

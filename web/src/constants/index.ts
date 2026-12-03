@@ -17,8 +17,4 @@ export const SESSION_KEYS = {
 export const THEMES = {
 	LIGHT: 'light',
 	DARK: 'dark',
-	CHANGE_EVENT: 'theme-change-event',
 } as const
-
-// Theme is: 'light' | 'dark'
-export type Theme = (typeof THEMES)[keyof typeof THEMES]
