@@ -1,7 +1,7 @@
 'use client'
 
 import { STORAGE_KEYS, THEMES, Theme } from '@/constants'
-import { createContext, useContext, useEffect, useSyncExternalStore } from 'react'
+import { createContext, useContext, useLayoutEffect, useSyncExternalStore } from 'react'
 
 interface ThemeContextValue {
 	theme: Theme
@@ -27,12 +27,12 @@ function getSnapshot(): Theme {
 		return saved
 	}
 
-	return window.matchMedia(`(prefers-color-scheme: dark)`).matches ? THEMES.DARK : THEMES.DARK
+	return window.matchMedia(`(prefers-color-scheme: dark)`).matches ? THEMES.DARK : THEMES.LIGHT
 }
 
 function subscribe(callback: () => void) {
 	window.addEventListener(THEMES.CHANGE_EVENT, callback)
-	const mediaQuery = window.matchMedia('(prefers-color-scheme): dark')
+	const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 	mediaQuery.addEventListener('change', callback)
 
 	return () => {
@@ -44,7 +44,7 @@ function subscribe(callback: () => void) {
 function ThemeProvider({ children }: { children: React.ReactNode }) {
 	const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		document.documentElement.classList.toggle(THEMES.DARK, theme === THEMES.DARK)
 	})
 

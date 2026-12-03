@@ -5,7 +5,7 @@ import { useTheme } from '../../providers/theme'
 import { Button } from '../ui/button'
 
 export function ThemeToggle() {
-	const { theme, toggleTheme } = useTheme()
+	const { toggleTheme } = useTheme()
 
 	return (
 		<Button
@@ -13,7 +13,8 @@ export function ThemeToggle() {
 			size='icon'
 			aria-label='Toggle dark mode'
 			className='rounded-full bg-background hover:bg-foreground/10 text-foreground'>
-			{theme === 'dark' ? <Sun /> : <Moon />}
+			<Sun className='hidden dark:block' />
+			<Moon className='block dark:hidden' />
 		</Button>
 	)
 }

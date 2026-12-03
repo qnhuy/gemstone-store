@@ -1,6 +1,12 @@
+import { TranslateFn } from '@/common/types'
 import z from 'zod'
 
-export const loginSchema = z.object({
-	email: z.email('Invalid email format'),
-	password: z.string().min(6, 'Password must have at least 6 characters'),
-})
+export function createLoginSchema(t?: TranslateFn) {
+	return z.object({
+		email: z.email(t?.('validation.invalidEmail')),
+		password: z.string().min(6, t?.('validation.passwordMin', { number: 6 })),
+	})
+}
+
+export const loginSchema = createLoginSchema()
+export type LoginSchema = z.infer<typeof loginSchema>

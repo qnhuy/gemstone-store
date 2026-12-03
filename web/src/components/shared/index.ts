@@ -1,4 +1,6 @@
+export * from './back-button'
 export * from './cart'
+export * from './controlled-input'
 export * from './theme-toogle'
 export * from './paging'
 export * from './logo'

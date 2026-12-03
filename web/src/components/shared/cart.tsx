@@ -1,10 +1,10 @@
 import { ShoppingCart } from 'lucide-react'
 import { Button } from '../ui'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigations'
 
 export function Cart() {
 	return (
-		<Link href='/card'>
+		<Link href='/cart'>
 			<Button
 				size='icon'
 				className='rounded-full bg-background hover:bg-foreground/10 text-foreground'>

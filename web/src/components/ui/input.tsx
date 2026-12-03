@@ -1,10 +1,6 @@
-'use client'
-
 import * as React from 'react'
 import { Input as InputPrimitive } from '@base-ui/react/input'
 import { cn } from 'cn'
-import { Control, Controller, FieldValues, Path } from 'react-hook-form'
-import { Field, FieldError, FieldLabel } from './field'
 
 function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
 	return (
@@ -19,42 +15,4 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
 		/>
 	)
 }
-
-type ControlledInputProps<T extends FieldValues> = {
-	control: Control<T>
-	name: Path<T>
-	id?: string
-	label?: string
-	placeholder?: string
-	required?: boolean
-}
-
-function ControlledInput<T extends FieldValues>({
-	control,
-	name,
-	id,
-	label,
-	placeholder,
-	required = false,
-}: ControlledInputProps<T>) {
-	return (
-		<Controller
-			control={control}
-			name={name}
-			render={({ field, fieldState }) => (
-				<Field>
-					{label && id && (
-						<FieldLabel htmlFor={id}>
-							{label}
-							{required && <span className='text-destructive'>*</span>}
-						</FieldLabel>
-					)}
-					<Input {...field} id={id} placeholder={placeholder} aria-invalid={fieldState.invalid} />
-					{fieldState.error && <FieldError errors={[fieldState.error]} />}
-				</Field>
-			)}
-		/>
-	)
-}
-
-export { Input, ControlledInput }
+export { Input }

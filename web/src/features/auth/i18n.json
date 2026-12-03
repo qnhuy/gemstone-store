@@ -1,0 +1,28 @@
+{
+	"en": {
+		"register": "Register",
+		"login": "Login",
+		"enterEmail": "Enter email...",
+		"password": "Password",
+		"enterPassword": "Enter password...",
+		"loginError": "Login error",
+		"loginSuccess": "Login successfully",
+		"validation": {
+			"invalidEmail": "Invalid email format",
+			"passwordMin": "Password must have at least {number} characters"
+		}
+	},
+	"vi": {
+		"register": "Đăng ký",
+		"login": "Đăng nhập",
+		"enterEmail": "Nhập email...",
+		"password": "Mật khẩu",
+		"enterPassword": "Nhập mật khẩu...",
+		"loginError": "Đăng nhập thất bại",
+		"loginSuccess": "Đăng nhập thành công",
+		"validation": {
+			"invalidEmail": "Email không hợp lệ",
+			"passwordMin": "Mật khẩu phải có ít nhất {number} ký tự"
+		}
+	}
+}

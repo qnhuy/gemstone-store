@@ -17,14 +17,20 @@ enum ProductType {
   GEMSTONE
 }
 
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+}
+
 enum ProductTier {
   NORMAL
   HIGH
 }
 
-enum ProductStatus {
-  DRAFT
-  ACTIVE
+enum Locale {
+  en
+  vi
+  // sau này thêm: ja, zh, fr...
 }
 
 enum JewelryType {
@@ -48,11 +54,28 @@ model Product {
   createdAt      DateTime      @default(now()) @map("created_at")
   updatedAt      DateTime      @updatedAt @map("updated_at")
 
-  productVariants ProductVariant[]
+  variants        ProductVariant[]
   gemstoneDetails GemstoneDetail?
   jewelryDetails  JewelryDetail?
+  translations    ProductTranslation[]
 
   @@map("products")
+}
+
+model ProductTranslation {
+  id              String  @id @default(uuid()) @db.Uuid
+  productId       String  @map("product_id") @db.Uuid
+  product         Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  locale          Locale
+  name            String
+  slug            String
+  description     String?
+  origin          String?
+  metaTitle       String? @map("meta_title")
+  metaDescription String? @map("meta_description")
+
+  @@unique([productId, locale])
+  @@map("product_translations")
 }
 
 model ProductVariant {

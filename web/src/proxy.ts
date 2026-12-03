@@ -1,10 +1,9 @@
-import { NextRequest, NextResponse, ProxyConfig } from 'next/server'
+import { ProxyConfig } from 'next/server'
+import createMiddleware from 'next-intl/middleware'
+import { routing } from './i18n/routing'
 
-export function proxy(req: NextRequest) {
-	const res = NextResponse.next()
-	return res
-}
+export const proxy = createMiddleware(routing)
 
 export const config: ProxyConfig = {
-	matcher: ['/posts/:path*'],
+	matcher: '/((?!api|admin(?:/|$)|_next|_vercel|.*\\..*).*)',
 }

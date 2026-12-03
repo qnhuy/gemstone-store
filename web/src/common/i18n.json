@@ -1,0 +1,30 @@
+{
+	"en": {
+		"loadingPage": {
+			"title": "Loading..."
+		},
+		"notFoundPage": {
+			"title": "404 Not Found - You might be lost",
+			"routeNotFound": "There is no page at route {route}",
+			"home": "Home"
+		},
+		"errorPage": {
+			"title": "Error: {message}",
+			"tryAgainLater": "Please try again later"
+		}
+	},
+	"vi": {
+		"loadingPage": {
+			"title": "Đang tải..."
+		},
+		"notFoundPage": {
+			"title": "404 Not Found - Có vẻ như bạn đang bị lạc",
+			"routeNotFound": "Không có trang nào được tìm thấy tại đường dẫn {route}",
+			"home": "Trang chủ"
+		},
+		"errorPage": {
+			"title": "Lỗi: {message}",
+			"tryAgainLater": "Vui lòng thử lại sau"
+		}
+	}
+}

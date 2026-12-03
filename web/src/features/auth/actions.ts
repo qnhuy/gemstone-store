@@ -1,7 +1,6 @@
 'use server'
 
-import z from 'zod'
-import { loginSchema } from './schemas'
+import { LoginSchema, loginSchema } from './schemas'
 import { cookies } from 'next/headers'
 import { SESSION_KEYS } from '@/constants'
 
@@ -17,7 +16,7 @@ interface LoginResponse {
 	} | null
 }
 
-export async function loginAction(data: z.infer<typeof loginSchema>): Promise<LoginResponse> {
+export async function loginAction(data: LoginSchema): Promise<LoginResponse> {
 	const parsed = loginSchema.safeParse(data)
 	if (!parsed.success) {
 		return { success: false, message: 'Invalid data', user: null }
