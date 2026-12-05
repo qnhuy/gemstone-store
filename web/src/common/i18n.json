@@ -11,6 +11,10 @@
 		"errorPage": {
 			"title": "Error: {message}",
 			"tryAgainLater": "Please try again later"
+		},
+		"theme": {
+			"changeToDark": "Change to dark mode",
+			"changeToLight": "Change to light mode"
 		}
 	},
 	"vi": {
@@ -25,6 +29,10 @@
 		"errorPage": {
 			"title": "Lỗi: {message}",
 			"tryAgainLater": "Vui lòng thử lại sau"
+		},
+		"theme": {
+			"changeToDark": "Chuyển sang chế độ tối",
+			"changeToLight": "Chuyển sang chế độ sáng"
 		}
 	}
 }

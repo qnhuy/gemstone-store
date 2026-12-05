@@ -4,7 +4,10 @@ import z from 'zod'
 export function createLoginSchema(t?: TranslateFn) {
 	return z.object({
 		email: z.email(t?.('validation.invalidEmail')),
-		password: z.string().min(6, t?.('validation.passwordMin', { number: 6 })),
+		password: z
+			.string()
+			.trim()
+			.min(6, t?.('validation.passwordMin', { number: 6 })),
 	})
 }
 

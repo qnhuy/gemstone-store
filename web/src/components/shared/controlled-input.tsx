@@ -10,6 +10,8 @@ type ControlledInputProps<T extends FieldValues> = {
 	label?: string
 	placeholder?: string
 	required?: boolean
+	disabled?: boolean
+	type?: React.HTMLInputTypeAttribute
 }
 
 export function ControlledInput<T extends FieldValues>({
@@ -19,20 +21,33 @@ export function ControlledInput<T extends FieldValues>({
 	label,
 	placeholder,
 	required = false,
+	type,
+	disabled,
 }: ControlledInputProps<T>) {
+	const inputId = id ?? name
+
 	return (
 		<Controller
 			control={control}
 			name={name}
+			disabled={disabled}
 			render={({ field, fieldState }) => (
-				<Field>
-					{label && id && (
-						<FieldLabel htmlFor={id}>
+				<Field data-invalid={fieldState.invalid} data-disabled={field.disabled}>
+					{label && (
+						<FieldLabel htmlFor={inputId}>
 							{label}
 							{required && <span className='text-destructive'>*</span>}
 						</FieldLabel>
 					)}
-					<Input {...field} id={id} placeholder={placeholder} aria-invalid={fieldState.invalid} />
+					<Input
+						{...field}
+						type={type}
+						id={inputId}
+						value={field.value ?? ''}
+						placeholder={placeholder}
+						disabled={field.disabled}
+						aria-invalid={fieldState.invalid}
+					/>
 					{fieldState.error && <FieldError errors={[fieldState.error]} />}
 				</Field>
 			)}

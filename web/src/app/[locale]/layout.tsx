@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { Geist, Geist_Mono, Inter } from 'next/font/google'
 import '../globals.css'
-import { ThemeProvider } from '@/providers/theme'
 import { cn } from '@/lib/utils'
+import { ThemeProvider } from '@/providers/theme'
 import { QueryProvider } from '@/providers/query'
-import { Toaster } from '@/components/ui'
+import { Toaster, TooltipProvider } from '@/components/ui'
 import { routing } from '@/i18n/routing'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
@@ -42,8 +42,10 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[lo
 				<NextIntlClientProvider>
 					<QueryProvider>
 						<ThemeProvider>
-							{children}
-							<Toaster />
+							<TooltipProvider>
+								{children}
+								<Toaster />
+							</TooltipProvider>
 						</ThemeProvider>
 					</QueryProvider>
 				</NextIntlClientProvider>

@@ -1,0 +1,163 @@
+'use client'
+
+import { ControlledFileUpload, ControlledInput, ControlledSelect } from '@/components/shared'
+import { Button } from '@/components/ui'
+import { CreateProductInput } from '@/features/product/schemas'
+import { Trash2 } from 'lucide-react'
+import { Control } from 'react-hook-form'
+
+interface VariantType {
+	type: 'gemstone' | 'jewelry'
+	control: Control<CreateProductInput>
+	index: number
+	priceOnRequest: boolean
+	canRemove: boolean
+	onRemove: () => void
+}
+
+export function ProductVariant({
+	type,
+	control,
+	canRemove,
+	index,
+	onRemove,
+	priceOnRequest,
+}: VariantType) {
+	const jewelryTypes = [
+		{ label: 'Necklace', value: 'necklace' },
+		{ label: 'Bracelet', value: 'bracelet' },
+		{ label: 'Ring', value: 'ring' },
+	]
+
+	return (
+		<div>
+			<h3 className='font-medium'>
+				{type === 'gemstone' ? 'Gemstone' : 'Jewelry'} Variant #{index + 1}
+			</h3>
+			{canRemove && (
+				<Button variant='destructive' size='icon-sm' onClick={onRemove}>
+					<Trash2 />
+				</Button>
+			)}
+
+			<ControlledInput
+				control={control}
+				name={`variants.${index}.sku`}
+				label='SKU'
+				placeholder='Enter SKU...'
+				required
+			/>
+			<ControlledInput
+				control={control}
+				name={`variants.${index}.price`}
+				label='Price'
+				placeholder='Enter price...'
+				required
+				disabled={priceOnRequest}
+			/>
+			<ControlledInput
+				control={control}
+				name={`variants.${index}.stock`}
+				type='number'
+				label='Stock'
+				placeholder='Enter stock...'
+				required
+			/>
+
+			{type === 'gemstone' ? (
+				<div>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.gemstoneType`}
+						label='Gemstone type'
+						placeholder='Enter type...'
+						required
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.shape`}
+						label='Gemstone shape'
+						placeholder='Enter shape...'
+						required
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.caratWeight`}
+						label='Carat weight'
+						placeholder='Enter carat weight...'
+						required
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.colorGrade`}
+						label='Color grade'
+						placeholder='Enter color grade...'
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.treatment`}
+						label='Treatment'
+						placeholder='Enter treatment...'
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.certificateLab`}
+						label='Certificate lab'
+						placeholder='Enter certificate lab...'
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.certificateNumber`}
+						label='Certificate number'
+						placeholder='Enter certificate number...'
+					/>
+				</div>
+			) : (
+				<div>
+					<ControlledSelect
+						control={control}
+						name={`variants.${index}.jewelryType`}
+						items={jewelryTypes}
+						label='Type'
+						required
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.size`}
+						label='Size'
+						placeholder='Enter size...'
+						required
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.chainLengthMm`}
+						label='Length (mm)'
+						placeholder='Enter length...'
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.metalType`}
+						label='Metal type'
+						placeholder='Enter metal type...'
+						required
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.claspType`}
+						label='Clasp type'
+						placeholder='Enter clasp type...'
+					/>
+				</div>
+			)}
+
+			<ControlledFileUpload
+				control={control}
+				name={`variants.${index}.image`}
+				label='Drag and drop images here'
+				subtitle='Or click to browse (1 image, up to 5MB)'
+				maxFiles={1}
+				required
+			/>
+		</div>
+	)
+}

@@ -1,0 +1,129 @@
+'use client'
+
+import {
+	ControlledInput,
+	ControlledCheckbox,
+	ControlledSelect,
+	ControlledFileUpload,
+	ControlledTextarea,
+} from '@/components/shared'
+import { Button, FieldGroup } from '@/components/ui'
+import { Plus } from 'lucide-react'
+import { useCreateProduct } from '@/features/product/hooks'
+import { ProductVariant } from './(components)/product-variant'
+
+export default function CreateGemstonePage() {
+	const {
+		control,
+		onSubmit,
+		handleAddVariant,
+		priceOnRequest,
+		fields,
+		handleRemoveVariant,
+		productType,
+	} = useCreateProduct()
+
+	const productTiers = [
+		{ label: 'Normal', value: 'normal' },
+		{ label: 'High', value: 'high' },
+	]
+
+	const productTypes = [
+		{ label: 'Gemstone', value: 'gemstone' },
+		{ label: 'Jewelry', value: 'jewelry' },
+	]
+
+	return (
+		<div>
+			<h1>Create New Product</h1>
+			<form onSubmit={onSubmit}>
+				<FieldGroup>
+					<ControlledInput
+						control={control}
+						name='nameEn'
+						label='English name'
+						placeholder='Enter English name...'
+						required
+					/>
+					<ControlledTextarea
+						control={control}
+						name='descriptionEn'
+						label='English description'
+						placeholder='Enter English description...'
+						required
+					/>
+					<ControlledInput
+						control={control}
+						name='nameVi'
+						label='Vietnamese name'
+						placeholder='Enter Vietnamese name...'
+						required
+					/>
+					<ControlledTextarea
+						control={control}
+						label='Vietnamese description'
+						name='descriptionVi'
+						placeholder='Enter Vietnamese description...'
+						required
+					/>
+
+					<ControlledSelect
+						control={control}
+						name='type'
+						items={productTypes}
+						label='Product type'
+						required
+					/>
+
+					<ControlledSelect
+						control={control}
+						name='tier'
+						items={productTiers}
+						label='Select tier'
+						required
+					/>
+
+					<ControlledInput
+						control={control}
+						name='weight'
+						type='number'
+						label='Weight'
+						placeholder='Enter weight...'
+						required
+					/>
+
+					<ControlledCheckbox control={control} name='priceOnRequest' label='Contact for more' />
+
+					<ControlledFileUpload
+						control={control}
+						name='images'
+						label='Drag and drop images here'
+						subtitle='Or click to browse (max 10 images, each up to 5MB)'
+						multiple
+						maxFiles={10}
+						required
+					/>
+				</FieldGroup>
+
+				{fields.map((item, index) => (
+					<ProductVariant
+						key={item.id}
+						index={index}
+						control={control}
+						priceOnRequest={priceOnRequest}
+						type={productType}
+						canRemove={fields.length > 1}
+						onRemove={() => handleRemoveVariant(index)}
+					/>
+				))}
+
+				<div>
+					<Button onClick={handleAddVariant}>
+						<Plus />
+						Add Variant
+					</Button>
+				</div>
+			</form>
+		</div>
+	)
+}
