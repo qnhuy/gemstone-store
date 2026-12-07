@@ -50,6 +50,7 @@ function Button({
 	variant = 'default',
 	size = 'default',
 	loading = false,
+	type = 'button',
 	disabled,
 	children,
 	...props
@@ -60,6 +61,7 @@ function Button({
 			disabled={disabled || loading}
 			aria-busy={loading || undefined}
 			className={cn(buttonVariants({ variant, size, className }))}
+			type={type}
 			{...props}>
 			{children}
 			{loading && <Spinner data-icon='inline-end' />}

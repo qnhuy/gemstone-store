@@ -15,7 +15,7 @@ import {
 
 interface Item {
 	label: string
-	value: string
+	value: string | null
 }
 
 type ControlledSellectProps<T extends FieldValues> = {

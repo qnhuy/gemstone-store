@@ -2,18 +2,31 @@
 
 import { ControlledFileUpload, ControlledInput, ControlledSelect } from '@/components/shared'
 import { Button } from '@/components/ui'
-import { CreateProductInput } from '@/features/product/schemas'
+import { AddProductInput } from '@/features/product/schemas/add-product'
 import { Trash2 } from 'lucide-react'
 import { Control } from 'react-hook-form'
+import { AddGemstoneCuttingStyleDialog } from './add-gemstone-style-dialog'
+import { AddGemstoneShapeDialog } from './add-gemstone-shape-dialog'
+import { AddJewelryTypeDialog } from './add-jewelry-type-dialog'
 
 interface VariantType {
 	type: 'gemstone' | 'jewelry'
-	control: Control<CreateProductInput>
+	control: Control<AddProductInput>
 	index: number
 	priceOnRequest: boolean
 	canRemove: boolean
 	onRemove: () => void
 }
+
+const gemstoneTypes = [
+	{ label: 'Cabochon', value: 'cabochon' },
+	{ label: 'Facted', value: 'facted' },
+]
+
+const gemstoneShapes = [
+	{ label: 'Oval', value: 'oval' },
+	{ label: 'Pearl', value: 'pearl' },
+]
 
 export function ProductVariant({
 	type,
@@ -66,20 +79,24 @@ export function ProductVariant({
 
 			{type === 'gemstone' ? (
 				<div>
-					<ControlledInput
+					<ControlledSelect
 						control={control}
 						name={`variants.${index}.gemstoneType`}
+						items={gemstoneTypes}
 						label='Gemstone type'
-						placeholder='Enter type...'
+						placeholder='Select a type...'
 						required
 					/>
-					<ControlledInput
+					<AddGemstoneCuttingStyleDialog />
+					<ControlledSelect
 						control={control}
 						name={`variants.${index}.shape`}
+						items={gemstoneShapes}
 						label='Gemstone shape'
-						placeholder='Enter shape...'
+						placeholder='Select a shape...'
 						required
 					/>
+					<AddGemstoneShapeDialog />
 					<ControlledInput
 						control={control}
 						name={`variants.${index}.caratWeight`}
@@ -121,9 +138,11 @@ export function ProductVariant({
 						label='Type'
 						required
 					/>
+					<AddJewelryTypeDialog />
 					<ControlledInput
 						control={control}
 						name={`variants.${index}.size`}
+						type='number'
 						label='Size'
 						placeholder='Enter size...'
 						required

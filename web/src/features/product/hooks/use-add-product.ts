@@ -1,20 +1,20 @@
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import {
-	CreateProductInput,
-	createProductSchema,
+	AddProductInput,
+	addProductSchema,
 	defaultCreateProductValues,
 	defaultGemstoneVariant,
 	defaultJewelryVariant,
 	GemstoneVariantInput,
 	JewelryVariantInput,
-} from './schemas'
+} from '../schemas/add-product'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { useEffect, useRef } from 'react'
 
-export function useCreateProduct() {
-	const { control, handleSubmit, getValues } = useForm<CreateProductInput>({
-		resolver: zodResolver(createProductSchema),
+export function useAddProduct() {
+	const { control, handleSubmit, getValues } = useForm<AddProductInput>({
+		resolver: zodResolver(addProductSchema),
 		defaultValues: defaultCreateProductValues,
 	})
 	const savedVariantsRef = useRef({
@@ -60,7 +60,7 @@ export function useCreateProduct() {
 		remove(index)
 	}
 
-	const onSubmit = handleSubmit((data: CreateProductInput) => {
+	const onSubmit = handleSubmit((data: AddProductInput) => {
 		console.log(data)
 		toast.success('create product successfully')
 	})

@@ -6,7 +6,7 @@ const baseProductSchema = z.object({
 	descriptionEn: z.string().trim().optional(),
 	descriptionVi: z.string().trim().optional(),
 	tier: z.enum(['normal', 'high']),
-	weight: z.number('Weight is required').positive('Weight must be greater than 0'),
+	weight: z.number('Weight must be a number').positive('Weight must be greater than 0'),
 	priceOnRequest: z.boolean(),
 	images: z
 		.array(z.instanceof(File))
@@ -36,7 +36,7 @@ export const gemstoneVariantSchema = baseVariantSchema.extend({
 
 export const jewelryVariantSchema = baseVariantSchema.extend({
 	jewelryType: z.enum(['necklace', 'bracelet', 'ring']),
-	size: z.number('Size is required').positive('Size must be greater than 0'),
+	size: z.number('Size must be a number').positive('Size must be greater than 0'),
 	chainLengthMm: z
 		.number('Length must be a number')
 		.positive('Length must be greater than 0')
@@ -45,7 +45,7 @@ export const jewelryVariantSchema = baseVariantSchema.extend({
 	claspType: z.string().trim().optional(),
 })
 
-export const createProductSchema = z
+export const addProductSchema = z
 	.discriminatedUnion('type', [
 		baseProductSchema.extend({
 			type: z.literal('gemstone'),
@@ -95,7 +95,7 @@ export const createProductSchema = z
 		}
 	})
 
-export type CreateProductInput = z.infer<typeof createProductSchema>
+export type AddProductInput = z.infer<typeof addProductSchema>
 export type GemstoneVariantInput = z.infer<typeof gemstoneVariantSchema>
 export type JewelryVariantInput = z.infer<typeof jewelryVariantSchema>
 
@@ -125,7 +125,7 @@ export const defaultJewelryVariant: JewelryVariantInput = {
 	claspType: '',
 }
 
-export const defaultCreateProductValues: CreateProductInput = {
+export const defaultCreateProductValues: AddProductInput = {
 	nameEn: '',
 	nameVi: '',
 	descriptionEn: '',

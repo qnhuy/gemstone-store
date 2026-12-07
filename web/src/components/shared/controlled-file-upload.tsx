@@ -42,7 +42,6 @@ export function ControlledFileUpload<T extends FieldValues>({
 	label,
 	subtitle,
 	disabled,
-	invalid = false,
 	...props
 }: ControlledFileUploadProps<T>) {
 	return (
@@ -54,7 +53,7 @@ export function ControlledFileUpload<T extends FieldValues>({
 				const files = normalizeFile(field.value)
 
 				return (
-					<Field data-invalid={invalid} data-disabled={disabled}>
+					<Field data-invalid={fieldState.invalid} data-disabled={field.disabled}>
 						<FileUpload
 							{...props}
 							value={files}

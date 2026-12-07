@@ -9,7 +9,7 @@ import {
 } from '@/components/shared'
 import { Button, FieldGroup } from '@/components/ui'
 import { Plus } from 'lucide-react'
-import { useCreateProduct } from '@/features/product/hooks'
+import { useAddProduct } from '@/features/product/hooks/use-add-product'
 import { ProductVariant } from './(components)/product-variant'
 
 export default function CreateGemstonePage() {
@@ -21,7 +21,7 @@ export default function CreateGemstonePage() {
 		fields,
 		handleRemoveVariant,
 		productType,
-	} = useCreateProduct()
+	} = useAddProduct()
 
 	const productTiers = [
 		{ label: 'Normal', value: 'normal' },
@@ -36,7 +36,7 @@ export default function CreateGemstonePage() {
 	return (
 		<div>
 			<h1>Create New Product</h1>
-			<form onSubmit={onSubmit}>
+			<form onSubmit={onSubmit} noValidate>
 				<FieldGroup>
 					<ControlledInput
 						control={control}
@@ -123,6 +123,7 @@ export default function CreateGemstonePage() {
 						Add Variant
 					</Button>
 				</div>
+				<Button type='submit'>Create product</Button>
 			</form>
 		</div>
 	)

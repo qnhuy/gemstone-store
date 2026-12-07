@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common'
 import { map, Observable } from 'rxjs'
 import { ApiResponse, ResponsePayload } from '../types/api-response.type.js'
+import { normalizeResponseMessages } from '../utils/response.js'
 
 @Injectable()
 export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<unknown>> {
@@ -16,6 +17,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<un
 		return next.handle().pipe(
 			map((result) => {
 				const payload = result instanceof ResponsePayload ? result : null
+				const messages = normalizeResponseMessages(payload?.messages)
 
 				return {
 					success: true,
@@ -24,7 +26,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<un
 					method: request.method,
 					businessCode: payload ? payload.businessCode : null,
 					statusCode: payload ? payload.statusCode : HttpStatus.OK,
-					messages: payload ? payload.messages : ['success'],
+					messages,
 					data: payload ? payload.data : result,
 				}
 			}),

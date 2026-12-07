@@ -44,6 +44,11 @@ export function ControlledInput<T extends FieldValues>({
 						type={type}
 						id={inputId}
 						value={field.value ?? ''}
+						onChange={(e) => {
+							if (type !== 'number') return field.onChange(e)
+							if (e.target.value === '') return field.onChange(undefined)
+							field.onChange(e.target.valueAsNumber)
+						}}
 						placeholder={placeholder}
 						disabled={field.disabled}
 						aria-invalid={fieldState.invalid}

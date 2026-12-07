@@ -8,4 +8,6 @@ export class ProductServerService {
 		const response = await this.http.get<ProductResponse>(`?_page=${page}&_per_page=${limit}`)
 		return response.data
 	}
+
+	static async create() {}
 }
