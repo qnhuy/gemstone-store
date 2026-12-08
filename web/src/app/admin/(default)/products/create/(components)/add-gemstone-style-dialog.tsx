@@ -19,10 +19,10 @@ export function AddGemstoneCuttingStyleDialog() {
 
 	return (
 		<Dialog>
-			<DialogTrigger render={<Button>Add new type</Button>} />
+			<DialogTrigger render={<Button>Add cutting style</Button>} />
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Add gemstone type</DialogTitle>
+					<DialogTitle>Add new gemstone cutting style</DialogTitle>
 				</DialogHeader>
 				<form
 					onSubmit={(e) => {

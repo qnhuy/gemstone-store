@@ -17,7 +17,7 @@ export class AdminProduct {
 		const product = await this.productService.create(createProductDto)
 		return new ResponsePayload(product, {
 			statusCode: HttpStatus.CREATED,
-			messages: ['Product created successfully'],
+			messages: 'product created successfully',
 		})
 	}
 }

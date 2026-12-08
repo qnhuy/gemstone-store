@@ -19,7 +19,7 @@ export function AddJewelryTypeDialog() {
 
 	return (
 		<Dialog>
-			<DialogTrigger render={<Button>Add new type</Button>} />
+			<DialogTrigger render={<Button>Add type</Button>} />
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Add jewelry type</DialogTitle>

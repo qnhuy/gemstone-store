@@ -56,20 +56,21 @@ export function ProductVariant({
 			<ControlledInput
 				control={control}
 				name={`variants.${index}.price`}
+				type='number'
 				label='Price (USD)'
 				placeholder='Enter price...'
-				required
 				disabled={priceOnRequest}
+				required
 			/>
 
 			{type === 'gemstone' ? (
 				<div>
 					<ControlledSelect
 						control={control}
-						name={`variants.${index}.gemstoneType`}
+						name={`variants.${index}.cuttingStyle`}
 						items={gemstoneTypes}
-						label='Gemstone type'
-						placeholder='Select a type...'
+						label='Cutting style'
+						placeholder='Select a cutting style...'
 						required
 					/>
 					<AddGemstoneCuttingStyleDialog />
@@ -77,7 +78,7 @@ export function ProductVariant({
 						control={control}
 						name={`variants.${index}.shape`}
 						items={gemstoneShapes}
-						label='Gemstone shape'
+						label='Shape'
 						placeholder='Select a shape...'
 						required
 					/>

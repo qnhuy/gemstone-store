@@ -1,14 +1,15 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common'
 import { normalizeResponseMessages } from '../utils/response.js'
+import { Request, Response } from 'express'
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
 	catch(exception: unknown, host: ArgumentsHost) {
 		const ctx = host.switchToHttp()
-		const request = ctx.getRequest()
-		const response = ctx.getResponse()
+		const request = ctx.getRequest<Request>()
+		const response = ctx.getResponse<Response>()
 
-		let messages: string[] | null = ['Internal server error']
+		let messages: string[] | string | null = 'Internal server error'
 		let statusCode: number = HttpStatus.INTERNAL_SERVER_ERROR
 		let errorCode: string | null = null
 
@@ -30,7 +31,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 		response.status(statusCode).json({
 			success: false,
 			timestamp: new Date().toISOString(),
-			endpoint: request.url,
+			endpoint: request.originalUrl,
 			method: request.method,
 			statusCode,
 			errorCode,

@@ -11,7 +11,7 @@ import { Locale, ProductType } from '../../../generated/prisma/enums.js'
 import { PRODUCT_ERROR_CODE } from './constants/error-codes.js'
 import { createSlug } from '../../common/utils/slug.js'
 import { COMMON_ERROR_CODE } from '../../common/constants/error-codes.js'
-import { Prisma } from '../../../generated/prisma/browser.js'
+import { Prisma } from '../../../generated/prisma/client.js'
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client'
 
 @Injectable()
@@ -75,19 +75,17 @@ export class ProductsService {
 		for (const item of dto.translations) {
 			if (locales.has(item.locale)) {
 				throw new BadRequestException({
-					errorCode: PRODUCT_ERROR_CODE.DUPLICATE_LOCALE,
+					errorCode: COMMON_ERROR_CODE.DUPLICATE_LOCALE,
 					message: `Duplicate translation local: ${item.locale}`,
 				})
 			}
-
 			locales.add(item.locale)
-
-			if (!locales.has(Locale.en)) {
-				throw new BadRequestException({
-					errorCode: PRODUCT_ERROR_CODE.MISSING_ENGLISH_TRANSLATION,
-					message: 'English translation (en) is required',
-				})
-			}
+		}
+		if (!locales.has(Locale.en)) {
+			throw new BadRequestException({
+				errorCode: COMMON_ERROR_CODE.MISSING_ENGLISH_TRANSLATION,
+				message: 'English translation (en) is required',
+			})
 		}
 
 		// 2. check sku
@@ -103,7 +101,7 @@ export class ProductsService {
 			if (variant.sku) {
 				if (skus.has(variant.sku)) {
 					throw new BadRequestException({
-						errorCode: PRODUCT_ERROR_CODE.DUPLICATE_SKU,
+						errorCode: COMMON_ERROR_CODE.DUPLICATE_SKU,
 						message: `SKU ${variant.sku} is duplicated`,
 					})
 				}
@@ -144,7 +142,7 @@ export class ProductsService {
 			const customSlug = createSlug(dto.slug)
 			if (!customSlug) {
 				throw new BadRequestException({
-					erorrCode: COMMON_ERROR_CODE.INVALID_SLUG,
+					errorCode: COMMON_ERROR_CODE.INVALID_SLUG,
 					message: 'Slug is invalid',
 				})
 			}

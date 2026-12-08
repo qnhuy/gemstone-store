@@ -43,29 +43,29 @@ export default function CreateGemstonePage() {
 				<FieldGroup>
 					<ControlledInput
 						control={control}
-						name='nameEn'
+						name='translations.0.name'
 						label='English name'
 						placeholder='Enter English name...'
 						required
 					/>
 					<ControlledTextarea
 						control={control}
-						name='descriptionEn'
+						name='translations.0.description'
 						label='English description'
 						placeholder='Enter English description...'
 					/>
 					<ControlledInput
 						control={control}
-						name='nameVi'
-						label='Vietnamese name'
-						placeholder='Enter Vietnamese name...'
+						name='translations.0.metaTitle'
+						label='Meta title'
+						placeholder='Enter meta title...'
 						required
 					/>
 					<ControlledTextarea
 						control={control}
-						label='Vietnamese description'
-						name='descriptionVi'
-						placeholder='Enter Vietnamese description...'
+						name='translations.0.metaDescription'
+						label='Meta description'
+						placeholder='Enter meta description...'
 					/>
 					<ControlledSelect
 						control={control}
@@ -105,18 +105,6 @@ export default function CreateGemstonePage() {
 						multiple
 						maxFiles={10}
 						required
-					/>
-					<ControlledInput
-						control={control}
-						name='metaTitle'
-						label='Meta title'
-						placeholder='Enter meta title...'
-					/>
-					<ControlledTextarea
-						control={control}
-						name='metaDescription'
-						label='Meta description'
-						placeholder='Enter meta description...'
 					/>
 				</FieldGroup>
 

@@ -58,7 +58,7 @@ model ProductTranslation {
   productId       String  @map("product_id") @db.Uuid
   product         Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   locale          Locale
-  name            String  @unique
+  name            String
   description     String?
   metaTitle       String? @map("meta_title")
   metaDescription String? @map("meta_description")
@@ -113,12 +113,13 @@ model GemstoneCuttingStyle {
 model GemstoneCuttingStyleTranslation {
   id             String               @id @default(uuid()) @db.Uuid
   cuttingStyleId String               @map("cutting_style_id") @db.Uuid
-  cuttungStyle   GemstoneCuttingStyle @relation(fields: [cuttingStyleId], references: [id])
+  cuttingStyle   GemstoneCuttingStyle @relation(fields: [cuttingStyleId], references: [id])
   name           String
   description    String?
   locale         Locale
 
-  @@unique([cuttingStyleId, locale])
+  @@unique([locale, cuttingStyleId])
+  @@unique([locale, name])
   @@map("gemstone_cutting_style_translations")
 }
 
@@ -142,7 +143,8 @@ model GemstoneShapeTranslation {
   description String?
   locale      Locale
 
-  @@unique([shapeId, locale])
+  @@unique([locale, shapeId])
+  @@unique([locale, name])
   @@map("gemstone_shape_translations")
 }
 
@@ -177,7 +179,8 @@ model JewelryTypeTranslation {
   name          String
   locale        Locale
 
-  @@unique([jewelryTypeId, locale])
+  @@unique([locale, jewelryTypeId])
+  @@unique([locale, name])
   @@map("jewelry_type_translations")
 }
 

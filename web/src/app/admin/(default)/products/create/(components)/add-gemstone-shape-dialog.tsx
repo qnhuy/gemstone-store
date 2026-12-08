@@ -19,7 +19,7 @@ export function AddGemstoneShapeDialog() {
 
 	return (
 		<Dialog>
-			<DialogTrigger render={<Button>Add new shape</Button>} />
+			<DialogTrigger render={<Button>Add shape</Button>} />
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Add gemstone shape</DialogTitle>
@@ -56,7 +56,11 @@ export function AddGemstoneShapeDialog() {
 							label='Vietnamese description'
 							placeholder='Enter Vietnamese description...'
 						/>
-						<ControlledFileUpload control={control} name='illustrationImage' />
+						<ControlledFileUpload
+							control={control}
+							name='illustrationImage'
+							label='Upload illustration image'
+						/>
 					</FieldGroup>
 				</form>
 				<DialogFooter>

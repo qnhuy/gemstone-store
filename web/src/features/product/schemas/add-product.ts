@@ -1,10 +1,16 @@
 import z from 'zod'
 
+export const productTranslationSchema = z.object({
+	locale: z.enum(['en', 'vi']),
+	name: z.string().trim().min(1, 'Name is required'),
+	description: z.string().trim().optional(),
+	metaTitle: z.string().trim().min(1, 'Meta title is required'),
+	metaDescription: z.string().trim().optional(),
+})
+export type ProductTranslationInput = z.infer<typeof productTranslationSchema>
+
 const baseProductSchema = z.object({
-	nameEn: z.string().trim().min(1, 'English name is required'),
-	nameVi: z.string().trim().min(1, 'Vietnamese name is required'),
-	descriptionEn: z.string().trim().optional(),
-	descriptionVi: z.string().trim().optional(),
+	translations: z.array(productTranslationSchema).min(1, 'At least 1 translation is required'),
 	tier: z.enum(['normal', 'high']),
 	weight: z.number('Weight is required').positive('Weight must be greater than 0'),
 	origin: z.string().trim().optional(),
@@ -13,8 +19,6 @@ const baseProductSchema = z.object({
 		.array(z.instanceof(File))
 		.min(1, 'Please upload at least 1 image')
 		.max(10, 'Maximum 10 images allowed'),
-	metaTitle: z.string().trim().optional(),
-	metaDescription: z.string().trim().optional(),
 })
 
 const baseVariantSchema = z.object({
@@ -28,7 +32,7 @@ const baseVariantSchema = z.object({
 })
 
 export const gemstoneVariantSchema = baseVariantSchema.extend({
-	gemstoneType: z.string().trim().min(1, 'Gemstone type is required'),
+	cuttingStyle: z.string().trim().min(1, 'Gemstone type is required'),
 	shape: z.string().trim().min(1, 'Shape is required'),
 	caratWeight: z.number('Carat weight is required').positive('Carat weight must be greater than 0'),
 	colorGrade: z.string().trim().optional(),
@@ -36,6 +40,7 @@ export const gemstoneVariantSchema = baseVariantSchema.extend({
 	certificateLab: z.string().trim().optional(),
 	certificateNumber: z.string().trim().optional(),
 })
+export type GemstoneVariantInput = z.infer<typeof gemstoneVariantSchema>
 
 export const jewelryVariantSchema = baseVariantSchema.extend({
 	jewelryType: z.enum(['necklace', 'bracelet', 'ring']),
@@ -47,6 +52,7 @@ export const jewelryVariantSchema = baseVariantSchema.extend({
 	metalType: z.string().trim().min(1, 'Metal type is required'),
 	claspType: z.string().trim().optional(),
 })
+export type JewelryVariantInput = z.infer<typeof jewelryVariantSchema>
 
 export const addProductSchema = z
 	.discriminatedUnion('type', [
@@ -60,6 +66,15 @@ export const addProductSchema = z
 		}),
 	])
 	.superRefine((data, ctx) => {
+		const hasEnglish = data.translations.some((item) => item.locale === 'en')
+		if (!hasEnglish) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['translations'],
+				message: 'English translation is required',
+			})
+		}
+
 		if (!data.priceOnRequest) {
 			data.variants.forEach((variant, index) => {
 				if (variant.price == null) {
@@ -97,17 +112,14 @@ export const addProductSchema = z
 			})
 		}
 	})
-
 export type AddProductInput = z.infer<typeof addProductSchema>
-export type GemstoneVariantInput = z.infer<typeof gemstoneVariantSchema>
-export type JewelryVariantInput = z.infer<typeof jewelryVariantSchema>
 
 export const defaultGemstoneVariant: GemstoneVariantInput = {
 	price: undefined,
 	sku: '',
 	stock: 0,
 	image: undefined,
-	gemstoneType: '',
+	cuttingStyle: '',
 	shape: '',
 	caratWeight: 0,
 	colorGrade: '',
@@ -128,11 +140,16 @@ export const defaultJewelryVariant: JewelryVariantInput = {
 	claspType: '',
 }
 
+export const defaultEnglishTranslation: ProductTranslationInput = {
+	locale: 'en',
+	name: '',
+	description: '',
+	metaTitle: '',
+	metaDescription: '',
+}
+
 export const defaultCreateProductValues: AddProductInput = {
-	nameEn: '',
-	nameVi: '',
-	descriptionEn: '',
-	descriptionVi: '',
+	translations: [{ ...defaultEnglishTranslation }],
 	type: 'gemstone',
 	tier: 'normal',
 	weight: 0,
@@ -140,6 +157,4 @@ export const defaultCreateProductValues: AddProductInput = {
 	priceOnRequest: false,
 	images: [],
 	variants: [{ ...defaultGemstoneVariant }],
-	metaTitle: '',
-	metaDescription: '',
 }
