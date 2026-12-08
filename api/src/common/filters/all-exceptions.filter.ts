@@ -1,6 +1,8 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common'
-import { normalizeResponseMessages } from '../utils/response.js'
+import { getUniqueErrorMessage, normalizeResponseMessage } from '../utils/response.js'
 import { Request, Response } from 'express'
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client'
+import { COMMON_ERROR_CODE } from '../constants/error-codes.js'
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -9,7 +11,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 		const request = ctx.getRequest<Request>()
 		const response = ctx.getResponse<Response>()
 
-		let messages: string[] | string | null = 'Internal server error'
+		let message: string[] | null = ['Internal server error']
 		let statusCode: number = HttpStatus.INTERNAL_SERVER_ERROR
 		let errorCode: string | null = null
 
@@ -18,13 +20,35 @@ export class AllExceptionsFilter implements ExceptionFilter {
 			statusCode = exception.getStatus()
 
 			if (typeof res === 'string') {
-				messages = normalizeResponseMessages(res, messages)
+				message = normalizeResponseMessage(res, message)
 			} else if (typeof res === 'object' && res !== null) {
-				const body = res as { message: string | string[]; statusCode?: number; errorCode?: string }
+				const body = res as {
+					message?: string | string[]
+					statusCode?: number
+					errorCode?: string
+				}
 
 				if (body.statusCode) statusCode = body.statusCode
 				if (body.errorCode) errorCode = body.errorCode
-				messages = normalizeResponseMessages(body.message, messages)
+				message = normalizeResponseMessage(body.message, message)
+			}
+		} else if (exception instanceof PrismaClientKnownRequestError) {
+			switch (exception.code) {
+				case 'P2002':
+					statusCode = HttpStatus.CONFLICT
+					errorCode = COMMON_ERROR_CODE.DUPLICATE_VALUE
+					message = [getUniqueErrorMessage(exception)]
+					break
+				case 'P2025':
+					statusCode = HttpStatus.NOT_FOUND
+					errorCode = COMMON_ERROR_CODE.NOT_FOUND
+					message = ['Record not found']
+					break
+				case 'P2003':
+					statusCode = HttpStatus.CONFLICT
+					errorCode = COMMON_ERROR_CODE.FOREIGN_KEY_CONFLICT
+					message = ['Cannot complete operation because this record is referenced by other data']
+					break
 			}
 		}
 
@@ -35,7 +59,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 			method: request.method,
 			statusCode,
 			errorCode,
-			messages,
+			message,
 			data: null,
 		})
 	}

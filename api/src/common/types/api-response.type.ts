@@ -7,18 +7,18 @@ export type ApiResponse<T> = {
 	method: string
 	statusCode: HttpStatus
 	errorCode: string | null
-	messages: string[] | string | null
+	message: string[] | null
 	data: T | null
 }
 
 export type ResponseOptions = {
-	messages?: string[] | string | null
+	message?: string[] | string | null
 	statusCode?: HttpStatus
 	errorCode?: string
 }
 
 export class ResponsePayload<T> {
-	public readonly messages: string[] | string | null
+	public readonly message: string[] | string | null
 	public readonly statusCode: HttpStatus
 	public readonly errorCode: string | null
 
@@ -26,7 +26,11 @@ export class ResponsePayload<T> {
 		public readonly data: T,
 		options: ResponseOptions = {},
 	) {
-		this.messages = options.messages ?? ['Success']
+		if (options.message === undefined) {
+			this.message = ['Success']
+		} else {
+			this.message = options.message
+		}
 		this.statusCode = options.statusCode ?? HttpStatus.OK
 		this.errorCode = options.errorCode ?? null
 	}

@@ -5,7 +5,7 @@ export interface CommonResponseData<T> {
 	method: string
 	statusCode: number
 	businessCode: string | null
-	messages: string[] | null
+	message: string[] | null
 	data: T | null
 }
 

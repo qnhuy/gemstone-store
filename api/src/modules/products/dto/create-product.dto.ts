@@ -5,6 +5,7 @@ import {
 	IsBoolean,
 	IsDefined,
 	IsEnum,
+	IsInt,
 	IsNotEmpty,
 	IsNumber,
 	IsOptional,
@@ -67,7 +68,7 @@ export class CreateProductVariantDto {
 	sku?: string
 
 	@IsOptional()
-	@IsNumber()
+	@IsInt()
 	@Min(0)
 	stock?: number
 
@@ -141,6 +142,7 @@ export class CreateProductDto {
 	@IsEnum(ProductType)
 	type: ProductType
 
+	@IsOptional()
 	@IsEnum(ProductStatus)
 	status: ProductStatus
 

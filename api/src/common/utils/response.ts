@@ -1,4 +1,6 @@
-export function normalizeResponseMessages(
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client'
+
+export function normalizeResponseMessage(
 	input: unknown,
 	fallback: string[] | string | null = null,
 ): string[] | null {
@@ -14,4 +16,15 @@ export function normalizeResponseMessages(
 	}
 
 	return fallback
+}
+
+export function getUniqueErrorMessage(error: PrismaClientKnownRequestError): string {
+	const target = error.meta?.target
+	if (Array.isArray(target) && target.length > 0) {
+		return `Duplicate value for field(s): ${target.join(', ')}`
+	}
+	if (typeof target === 'string' && target.length > 0) {
+		return `Duplicate value for: ${target}`
+	}
+	return 'Duplicate value already exists'
 }

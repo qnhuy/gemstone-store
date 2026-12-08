@@ -10,10 +10,12 @@ export class AdminGemstoneCuttingStylesController {
 
 	@Post()
 	async create(@Body() createGemstoneCuttingStyleDto: CreateGemstoneCuttingStyleDto) {
-		const cuttingStyle = this.gemstoneCuttingStylesService.create(createGemstoneCuttingStyleDto)
+		const cuttingStyle = await this.gemstoneCuttingStylesService.create(
+			createGemstoneCuttingStyleDto,
+		)
 		return new ResponsePayload(cuttingStyle, {
 			statusCode: HttpStatus.CREATED,
-			messages: 'cutting style created successfully',
+			message: 'cutting style created successfully',
 		})
 	}
 

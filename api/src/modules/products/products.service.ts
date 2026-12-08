@@ -1,31 +1,45 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 import {
-	BadRequestException,
-	ConflictException,
-	Injectable,
-	NotFoundException,
-} from '@nestjs/common'
-import { CreateProductDto, CreateProductVariantDto } from './dto/create-product.dto.js'
+	CreateProductDto,
+	CreateProductTranslationDto,
+	CreateProductVariantDto,
+} from './dto/create-product.dto.js'
 import { UpdateProductDto } from './dto/update-product.dto.js'
 import { PrismaService } from '../../common/prisma/prisma.service.js'
-import { Locale, ProductType } from '../../../generated/prisma/enums.js'
+import { ProductType } from '../../../generated/prisma/enums.js'
 import { PRODUCT_ERROR_CODE } from './constants/error-codes.js'
-import { createSlug } from '../../common/utils/slug.js'
+import { resolveUniqueSlug } from '../../common/utils/slug.js'
 import { COMMON_ERROR_CODE } from '../../common/constants/error-codes.js'
 import { Prisma } from '../../../generated/prisma/client.js'
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client'
+import { findEnTranslation, validateTranslationLocals } from '../../common/utils/translation.js'
 
 @Injectable()
 export class ProductsService {
 	constructor(private readonly prisma: PrismaService) {}
 
 	async create(dto: CreateProductDto) {
-		this.validataBusinessRules(dto)
+		validateTranslationLocals(dto.translations)
+
+		const enTranslation = findEnTranslation<CreateProductTranslationDto>(dto.translations)
+		const resolvedSlug = await resolveUniqueSlug({
+			customSlug: dto.slug,
+			fallbackName: enTranslation.name,
+			exists: async (slug) =>
+				Boolean(
+					await this.prisma.product.findUnique({
+						where: { slug },
+						select: { id: true },
+					}),
+				),
+			allowAutoSuffix: true,
+		})
+
+		this.validateBusinessRules(dto)
 		const normalizedVariants = this.normalizeVariants(dto.variants)
-		const slug = await this.resolveSlug(dto)
 		await this.assertCatalogRefsExist(dto)
 
 		const data: Prisma.ProductCreateInput = {
-			slug,
+			slug: resolvedSlug,
 			weight: dto.weight,
 			priceOnRequest: dto.priceOnRequest,
 			type: dto.type,
@@ -48,47 +62,19 @@ export class ProductsService {
 			data.jewelryDetails = { create: dto.jewelryDetails }
 		}
 
-		try {
-			return await this.prisma.product.create({
-				data,
-				include: {
-					translations: true,
-					variants: true,
-					gemstoneDetails: true,
-					jewelryDetails: true,
-				},
-			})
-		} catch (error) {
-			if (error instanceof PrismaClientKnownRequestError && error.code === 'P2002') {
-				throw new ConflictException({
-					errorCode: COMMON_ERROR_CODE.DUPLICATE_VALUE,
-					message: 'A unique field (slug, name, SKU, or certificate number) already exists',
-				})
-			}
-			throw error
-		}
+		return await this.prisma.product.create({
+			data,
+			include: {
+				translations: true,
+				variants: true,
+				gemstoneDetails: true,
+				jewelryDetails: true,
+			},
+		})
 	}
 
-	private validataBusinessRules(dto: CreateProductDto) {
-		// 1. check locale
-		const locales = new Set<Locale>()
-		for (const item of dto.translations) {
-			if (locales.has(item.locale)) {
-				throw new BadRequestException({
-					errorCode: COMMON_ERROR_CODE.DUPLICATE_LOCALE,
-					message: `Duplicate translation local: ${item.locale}`,
-				})
-			}
-			locales.add(item.locale)
-		}
-		if (!locales.has(Locale.en)) {
-			throw new BadRequestException({
-				errorCode: COMMON_ERROR_CODE.MISSING_ENGLISH_TRANSLATION,
-				message: 'English translation (en) is required',
-			})
-		}
-
-		// 2. check sku
+	private validateBusinessRules(dto: CreateProductDto) {
+		// 1. check duplicate sku
 		const skus = new Set<string>()
 		dto.variants.forEach((variant, index) => {
 			if (!dto.priceOnRequest && variant.price === undefined) {
@@ -137,47 +123,6 @@ export class ProductsService {
 		}))
 	}
 
-	private async resolveSlug(dto: CreateProductDto): Promise<string> {
-		if (dto.slug) {
-			const customSlug = createSlug(dto.slug)
-			if (!customSlug) {
-				throw new BadRequestException({
-					errorCode: COMMON_ERROR_CODE.INVALID_SLUG,
-					message: 'Slug is invalid',
-				})
-			}
-
-			const existing = await this.prisma.product.findUnique({
-				where: { slug: customSlug },
-				select: { id: true },
-			})
-			if (existing) {
-				throw new ConflictException({
-					errorCode: COMMON_ERROR_CODE.SLUG_ALREADY_EXISTS,
-					message: `Slug "${customSlug}" already exists`,
-				})
-			}
-
-			return customSlug
-		}
-
-		const enTranslation = dto.translations.find((t) => t.locale === Locale.en)!
-		const baseSlug = createSlug(enTranslation.name)
-		let candidate = baseSlug
-		let suffix = 2
-		while (
-			await this.prisma.product.findUnique({
-				where: { slug: candidate },
-				select: { id: true },
-			})
-		) {
-			candidate = `${baseSlug}-${suffix}`
-			suffix += 1
-		}
-
-		return candidate
-	}
-
 	private async assertCatalogRefsExist(dto: CreateProductDto) {
 		if (dto.type === ProductType.GEMSTONE && dto.gemstoneDetails) {
 			const [cuttingStyle, shape] = await Promise.all([
@@ -199,7 +144,7 @@ export class ProductsService {
 			}
 			if (!shape) {
 				throw new NotFoundException({
-					errorCode: 'GEMSTONE_SHAPE_NOT_FOUND',
+					errorCode: PRODUCT_ERROR_CODE.GEMSTONE_SHAPE_NOT_FOUND,
 					message: 'Gemstone shape not found',
 				})
 			}

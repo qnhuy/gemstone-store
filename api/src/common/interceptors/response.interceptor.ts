@@ -2,7 +2,7 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nes
 import type { Request, Response } from 'express'
 import { map, Observable } from 'rxjs'
 import { ApiResponse, ResponsePayload } from '../types/api-response.type.js'
-import { normalizeResponseMessages } from '../utils/response.js'
+import { normalizeResponseMessage } from '../utils/response.js'
 
 @Injectable()
 export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<unknown>> {
@@ -14,7 +14,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<un
 		return next.handle().pipe(
 			map((result) => {
 				const payload = result instanceof ResponsePayload ? result : null
-				const messages = normalizeResponseMessages(payload?.messages)
+				const message = normalizeResponseMessage(payload?.message)
 				let statusCode = response.statusCode
 				if (payload) {
 					statusCode = payload.statusCode
@@ -28,7 +28,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<un
 					method: request.method,
 					statusCode,
 					errorCode: payload ? payload.errorCode : null,
-					messages,
+					message,
 					data: payload ? payload.data : result,
 				}
 			}),
