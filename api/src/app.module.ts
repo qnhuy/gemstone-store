@@ -6,6 +6,7 @@ import { ConfigModule } from '@nestjs/config'
 import { UsersModule } from './modules/users/users.module.js'
 import { ProductsModule } from './modules/products/products.module.js'
 import { PrismaModule } from './common/prisma/prisma.module.js'
+import { CatalogModule } from './modules/catalog/catalog.module.js'
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule()
 
@@ -23,6 +24,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule()
 		PrismaModule,
 		UsersModule,
 		ProductsModule,
+		CatalogModule,
 	],
 	controllers: [AppController],
 	providers: [AppService],

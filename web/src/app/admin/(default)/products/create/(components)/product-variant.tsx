@@ -55,26 +55,11 @@ export function ProductVariant({
 
 			<ControlledInput
 				control={control}
-				name={`variants.${index}.sku`}
-				label='SKU'
-				placeholder='Enter SKU...'
-				required
-			/>
-			<ControlledInput
-				control={control}
 				name={`variants.${index}.price`}
-				label='Price'
+				label='Price (USD)'
 				placeholder='Enter price...'
 				required
 				disabled={priceOnRequest}
-			/>
-			<ControlledInput
-				control={control}
-				name={`variants.${index}.stock`}
-				type='number'
-				label='Stock'
-				placeholder='Enter stock...'
-				required
 			/>
 
 			{type === 'gemstone' ? (
@@ -100,9 +85,17 @@ export function ProductVariant({
 					<ControlledInput
 						control={control}
 						name={`variants.${index}.caratWeight`}
+						type='number'
 						label='Carat weight'
 						placeholder='Enter carat weight...'
 						required
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.stock`}
+						type='number'
+						label='Stock'
+						placeholder='Enter stock...'
 					/>
 					<ControlledInput
 						control={control}
@@ -115,6 +108,12 @@ export function ProductVariant({
 						name={`variants.${index}.treatment`}
 						label='Treatment'
 						placeholder='Enter treatment...'
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.sku`}
+						label='SKU'
+						placeholder='Enter SKU...'
 					/>
 					<ControlledInput
 						control={control}
@@ -149,16 +148,29 @@ export function ProductVariant({
 					/>
 					<ControlledInput
 						control={control}
+						name={`variants.${index}.metalType`}
+						label='Metal type'
+						placeholder='Enter metal type...'
+						required
+					/>
+					<ControlledInput
+						control={control}
 						name={`variants.${index}.chainLengthMm`}
 						label='Length (mm)'
 						placeholder='Enter length...'
 					/>
 					<ControlledInput
 						control={control}
-						name={`variants.${index}.metalType`}
-						label='Metal type'
-						placeholder='Enter metal type...'
-						required
+						name={`variants.${index}.stock`}
+						type='number'
+						label='Stock'
+						placeholder='Enter stock...'
+					/>
+					<ControlledInput
+						control={control}
+						name={`variants.${index}.sku`}
+						label='SKU'
+						placeholder='Enter SKU...'
 					/>
 					<ControlledInput
 						control={control}

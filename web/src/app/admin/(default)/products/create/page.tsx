@@ -11,6 +11,9 @@ import { Button, FieldGroup } from '@/components/ui'
 import { Plus } from 'lucide-react'
 import { useAddProduct } from '@/features/product/hooks/use-add-product'
 import { ProductVariant } from './(components)/product-variant'
+import { ControlledCombobox } from '@/components/shared/controlled-combobox'
+
+const countries = ['England', 'Thailand', 'Vietnam']
 
 export default function CreateGemstonePage() {
 	const {
@@ -50,7 +53,6 @@ export default function CreateGemstonePage() {
 						name='descriptionEn'
 						label='English description'
 						placeholder='Enter English description...'
-						required
 					/>
 					<ControlledInput
 						control={control}
@@ -64,17 +66,7 @@ export default function CreateGemstonePage() {
 						label='Vietnamese description'
 						name='descriptionVi'
 						placeholder='Enter Vietnamese description...'
-						required
 					/>
-
-					<ControlledSelect
-						control={control}
-						name='type'
-						items={productTypes}
-						label='Product type'
-						required
-					/>
-
 					<ControlledSelect
 						control={control}
 						name='tier'
@@ -82,7 +74,6 @@ export default function CreateGemstonePage() {
 						label='Select tier'
 						required
 					/>
-
 					<ControlledInput
 						control={control}
 						name='weight'
@@ -91,9 +82,21 @@ export default function CreateGemstonePage() {
 						placeholder='Enter weight...'
 						required
 					/>
-
+					<ControlledSelect
+						control={control}
+						name='type'
+						items={productTypes}
+						label='Product type'
+						required
+					/>
+					<ControlledCombobox
+						control={control}
+						name='origin'
+						items={countries}
+						label='Origin'
+						placeholder='Select origin country...'
+					/>
 					<ControlledCheckbox control={control} name='priceOnRequest' label='Contact for more' />
-
 					<ControlledFileUpload
 						control={control}
 						name='images'
@@ -102,6 +105,18 @@ export default function CreateGemstonePage() {
 						multiple
 						maxFiles={10}
 						required
+					/>
+					<ControlledInput
+						control={control}
+						name='metaTitle'
+						label='Meta title'
+						placeholder='Enter meta title...'
+					/>
+					<ControlledTextarea
+						control={control}
+						name='metaDescription'
+						label='Meta description'
+						placeholder='Enter meta description...'
 					/>
 				</FieldGroup>
 

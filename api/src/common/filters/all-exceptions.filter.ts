@@ -8,19 +8,22 @@ export class AllExceptionsFilter implements ExceptionFilter {
 		const request = ctx.getRequest()
 		const response = ctx.getResponse()
 
-		let statusCode: number = HttpStatus.INTERNAL_SERVER_ERROR
 		let messages: string[] | null = ['Internal server error']
+		let statusCode: number = HttpStatus.INTERNAL_SERVER_ERROR
+		let errorCode: string | null = null
 
 		if (exception instanceof HttpException) {
 			const res = exception.getResponse()
+			statusCode = exception.getStatus()
 
 			if (typeof res === 'string') {
 				messages = normalizeResponseMessages(res, messages)
 			} else if (typeof res === 'object' && res !== null) {
-				const body = res as { messages?: string[] | string; statusCode?: number }
+				const body = res as { message: string | string[]; statusCode?: number; errorCode?: string }
 
-				statusCode = body.statusCode ? body.statusCode : exception.getStatus()
-				messages = normalizeResponseMessages(body.messages, messages)
+				if (body.statusCode) statusCode = body.statusCode
+				if (body.errorCode) errorCode = body.errorCode
+				messages = normalizeResponseMessages(body.message, messages)
 			}
 		}
 
@@ -29,8 +32,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
 			timestamp: new Date().toISOString(),
 			endpoint: request.url,
 			method: request.method,
-			businessCode: null,
 			statusCode,
+			errorCode,
 			messages,
 			data: null,
 		})

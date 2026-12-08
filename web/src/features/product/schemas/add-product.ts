@@ -6,16 +6,19 @@ const baseProductSchema = z.object({
 	descriptionEn: z.string().trim().optional(),
 	descriptionVi: z.string().trim().optional(),
 	tier: z.enum(['normal', 'high']),
-	weight: z.number('Weight must be a number').positive('Weight must be greater than 0'),
+	weight: z.number('Weight is required').positive('Weight must be greater than 0'),
+	origin: z.string().trim().optional(),
 	priceOnRequest: z.boolean(),
 	images: z
 		.array(z.instanceof(File))
 		.min(1, 'Please upload at least 1 image')
 		.max(10, 'Maximum 10 images allowed'),
+	metaTitle: z.string().trim().optional(),
+	metaDescription: z.string().trim().optional(),
 })
 
 const baseVariantSchema = z.object({
-	price: z.number('Price must be a number').positive('Price must be greater than 0').optional(),
+	price: z.number('Price is required').positive('Price must be greater than 0').optional(),
 	sku: z.string().trim().optional(),
 	stock: z
 		.number('Stock is required')
@@ -36,7 +39,7 @@ export const gemstoneVariantSchema = baseVariantSchema.extend({
 
 export const jewelryVariantSchema = baseVariantSchema.extend({
 	jewelryType: z.enum(['necklace', 'bracelet', 'ring']),
-	size: z.number('Size must be a number').positive('Size must be greater than 0'),
+	size: z.number('Size is required').positive('Size must be greater than 0'),
 	chainLengthMm: z
 		.number('Length must be a number')
 		.positive('Length must be greater than 0')
@@ -133,7 +136,10 @@ export const defaultCreateProductValues: AddProductInput = {
 	type: 'gemstone',
 	tier: 'normal',
 	weight: 0,
+	origin: undefined,
 	priceOnRequest: false,
 	images: [],
 	variants: [{ ...defaultGemstoneVariant }],
+	metaTitle: '',
+	metaDescription: '',
 }

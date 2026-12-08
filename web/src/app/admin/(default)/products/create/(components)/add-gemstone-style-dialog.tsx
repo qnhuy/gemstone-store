@@ -40,15 +40,15 @@ export function AddGemstoneCuttingStyleDialog() {
 						/>
 						<ControlledInput
 							control={control}
-							name='nameVi'
-							label='Vietnamese name'
-							placeholder='Enter Vietnamese name...'
-						/>
-						<ControlledInput
-							control={control}
 							name='descriptionEn'
 							label='English description'
 							placeholder='Enter English description...'
+						/>
+						<ControlledInput
+							control={control}
+							name='nameVi'
+							label='Vietnamese name'
+							placeholder='Enter Vietnamese name...'
 						/>
 						<ControlledInput
 							control={control}

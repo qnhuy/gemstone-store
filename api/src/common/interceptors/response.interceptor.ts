@@ -24,8 +24,8 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<un
 					timestamp: new Date().toISOString(),
 					endpoint: request.url,
 					method: request.method,
-					businessCode: payload ? payload.businessCode : null,
 					statusCode: payload ? payload.statusCode : HttpStatus.OK,
+					errorCode: payload ? payload.errorCode : null,
 					messages,
 					data: payload ? payload.data : result,
 				}

@@ -55,7 +55,6 @@ export function ControlledSelect<T extends FieldValues>({
 						name={field.name}
 						value={field.value ?? ''}
 						onValueChange={(value) => {
-							console.log(value)
 							if (value !== null) field.onChange(value)
 						}}
 						disabled={field.disabled}>

@@ -5,8 +5,8 @@ export type ApiResponse<T> = {
 	timestamp: string
 	endpoint: string
 	method: string
-	businessCode: string | null
 	statusCode: HttpStatus
+	errorCode: string | null
 	messages: string[] | null
 	data: T | null
 }
@@ -14,13 +14,13 @@ export type ApiResponse<T> = {
 export type ResponseOptions = {
 	messages?: string[]
 	statusCode?: HttpStatus
-	businessCode?: string
+	errorCode?: string
 }
 
 export class ResponsePayload<T> {
 	public readonly messages: string[]
 	public readonly statusCode: HttpStatus
-	public readonly businessCode: string
+	public readonly errorCode: string | null
 
 	constructor(
 		public readonly data: T,
@@ -28,6 +28,6 @@ export class ResponsePayload<T> {
 	) {
 		this.messages = options.messages ?? ['success']
 		this.statusCode = options.statusCode ?? HttpStatus.OK
-		this.businessCode = options.businessCode ?? 'OK'
+		this.errorCode = options.errorCode ?? null
 	}
 }
