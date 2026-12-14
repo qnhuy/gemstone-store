@@ -40,4 +40,9 @@ export class UploadService {
 	async deleteImage(publicId: string) {
 		await cloudinary.uploader.destroy(publicId, { resource_type: 'image' })
 	}
+
+	extractPublicId(url: string): string | null {
+		const match = url.match(/\/upload\/(?:v\d+\/)?(.+)\.[^.]+$/)
+		return match ? match[1] : null
+	}
 }

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common'
 import {
 	CreateProductDto,
 	CreateProductTranslationDto,
@@ -19,10 +19,16 @@ import {
 } from '../../common/utils/translation.js'
 import { QueryProductDto } from './dto/query-product.dto.js'
 import { createPaginatedResult, getPaginationParams } from '../../common/utils/pagination.js'
+import { UploadService } from '../upload/upload.service.js'
+import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager'
 
 @Injectable()
 export class ProductsService {
-	constructor(private readonly prisma: PrismaService) {}
+	constructor(
+		private readonly prisma: PrismaService,
+		private readonly uploadService: UploadService,
+		@Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+	) {}
 
 	async create(dto: CreateProductDto) {
 		validateTranslationLocals(dto.translations)
@@ -69,7 +75,7 @@ export class ProductsService {
 			data.jewelryDetails = { create: dto.jewelryDetails }
 		}
 
-		return await this.prisma.product.create({
+		const newProduct = await this.prisma.product.create({
 			data,
 			include: {
 				translations: true,
@@ -78,6 +84,10 @@ export class ProductsService {
 				jewelryDetails: true,
 			},
 		})
+
+		await this.invalidateProductCache()
+
+		return newProduct
 	}
 
 	private validateBusinessRules(dto: CreateProductDto) {
@@ -173,7 +183,17 @@ export class ProductsService {
 
 	async findAll(query: QueryProductDto, locale: Locale, status?: ProductStatus) {
 		const { limit, page, skip, take } = getPaginationParams(query)
-		const locales = getFallbackLocales(locale)
+		let cacheKey: string = ''
+		const shouldCache = status === ProductStatus.ACTIVE && !query.search
+
+		if (shouldCache) {
+			const version = await this.getProductListVersion()
+			cacheKey = `products:list:v${version}:${locale}:page${query.page}:limit${query.limit}:type${query.type ?? 'all'}`
+			const cached = await this.cacheManager.get(cacheKey)
+			if (cached) {
+				return cached
+			}
+		}
 
 		const where: Prisma.ProductWhereInput = {}
 		if (status) {
@@ -182,12 +202,13 @@ export class ProductsService {
 		if (query.type) {
 			where.type = query.type
 		}
+		const locales = getFallbackLocales(locale)
 		if (query.search) {
 			where.translations = {
 				some: {
 					locale: { in: locales },
 					name: {
-						contains: query.search.trim(),
+						contains: query.search,
 						mode: 'insensitive',
 					},
 				},
@@ -230,7 +251,11 @@ export class ProductsService {
 				metaDescription: resolvedTranslation?.metaDescription ?? null,
 			}
 		})
-		return createPaginatedResult(items, productCount, page, limit)
+		const result = createPaginatedResult(items, productCount, page, limit)
+		if (cacheKey) {
+			await this.cacheManager.set(cacheKey, result, 60_000)
+		}
+		return result
 	}
 
 	async findById(id: string, locale: Locale) {
@@ -265,12 +290,16 @@ export class ProductsService {
 	}
 
 	async findBySlug(slug: string, locale: Locale, isAdmin: boolean = false) {
-		const locales = getFallbackLocales(locale)
+		const cacheKey = `products:slug:${locale}:${slug}`
 		const where: Prisma.ProductWhereInput = { slug }
+
 		if (!isAdmin) {
+			const cached = await this.cacheManager.get(cacheKey)
+			if (cached) return cached
 			where.status = ProductStatus.ACTIVE
 		}
 
+		const locales = getFallbackLocales(locale)
 		const product = await this.prisma.product.findFirst({
 			where,
 			include: {
@@ -290,13 +319,18 @@ export class ProductsService {
 
 		const { translations, ...item } = product
 		const resolvedTranslation = resolveTranslation(translations, locale)
-		return {
+		const result = {
 			name: resolvedTranslation?.name,
 			description: resolvedTranslation?.description,
 			...item,
 			metaTitle: resolvedTranslation?.metaTitle,
 			metaDescription: resolvedTranslation?.metaDescription,
 		}
+
+		if (!isAdmin) {
+			await this.cacheManager.set(cacheKey, result)
+		}
+		return result
 	}
 
 	update(id: number, updateProductDto: UpdateProductDto) {
@@ -304,12 +338,49 @@ export class ProductsService {
 	}
 
 	async remove(id: string) {
-		await this.prisma.product.delete({
+		const deleted = await this.prisma.product.delete({
 			where: { id },
 			select: {
 				id: true,
 				slug: true,
+				images: true,
+				variants: {
+					select: { image: true },
+				},
 			},
 		})
+		await this.invalidateProductCache(deleted.slug)
+
+		const imageUrls = [
+			...deleted.images,
+			...deleted.variants
+				.map((variant) => variant.image)
+				.filter((img): img is string => Boolean(img)),
+		]
+		const publicIds = imageUrls
+			.map((url) => this.uploadService.extractPublicId(url))
+			.filter((id): id is string => Boolean(id))
+
+		if (publicIds.length > 0) {
+			await Promise.allSettled(publicIds.map((id) => this.uploadService.deleteImage(id)))
+		}
+	}
+
+	private async getProductListVersion(): Promise<number> {
+		const version = await this.cacheManager.get<number>('product:list:version')
+		return version ?? 1
+	}
+
+	private async invalidateProductCache(slug?: string) {
+		const currentVersion = await this.getProductListVersion()
+		await this.cacheManager.set('products:list:version', currentVersion + 1, 0)
+
+		if (slug) {
+			await Promise.all(
+				Object.values(Locale).map((locale) =>
+					this.cacheManager.del(`products:slug:${locale}:${slug}`),
+				),
+			)
+		}
 	}
 }
