@@ -35,3 +35,27 @@ export function findEnTranslation<T extends { locale: Locale }>(translations: T[
 	}
 	return en
 }
+
+export function getFallbackLocales(locale: Locale): Locale[] {
+	if (locale === Locale.en) {
+		return [Locale.en]
+	}
+	return [locale, Locale.en]
+}
+
+export function resolveTranslation<T extends { locale: Locale }>(
+	translations: T[],
+	locale: Locale = Locale.en,
+): T | null {
+	const exact = translations.find((item) => item.locale === locale)
+	if (exact) {
+		return exact
+	}
+
+	const fallback = translations.find((item) => item.locale === Locale.en)
+	if (fallback) {
+		return fallback
+	}
+
+	return translations[0] ?? null
+}

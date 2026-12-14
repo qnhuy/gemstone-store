@@ -7,6 +7,7 @@ import { UsersModule } from './modules/users/users.module.js'
 import { ProductsModule } from './modules/products/products.module.js'
 import { PrismaModule } from './common/prisma/prisma.module.js'
 import { CatalogModule } from './modules/catalog/catalog.module.js'
+import { UploadModule } from './modules/upload/upload.module.js'
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule()
 
@@ -25,6 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule()
 		UsersModule,
 		ProductsModule,
 		CatalogModule,
+		UploadModule,
 	],
 	controllers: [AppController],
 	providers: [AppService],

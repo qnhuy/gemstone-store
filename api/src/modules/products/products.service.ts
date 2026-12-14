@@ -6,12 +6,19 @@ import {
 } from './dto/create-product.dto.js'
 import { UpdateProductDto } from './dto/update-product.dto.js'
 import { PrismaService } from '../../common/prisma/prisma.service.js'
-import { ProductType } from '../../../generated/prisma/enums.js'
+import { Locale, ProductStatus, ProductType } from '../../../generated/prisma/enums.js'
 import { PRODUCT_ERROR_CODE } from './constants/error-codes.js'
 import { resolveUniqueSlug } from '../../common/utils/slug.js'
 import { COMMON_ERROR_CODE } from '../../common/constants/error-codes.js'
 import { Prisma } from '../../../generated/prisma/client.js'
-import { findEnTranslation, validateTranslationLocals } from '../../common/utils/translation.js'
+import {
+	findEnTranslation,
+	getFallbackLocales,
+	resolveTranslation,
+	validateTranslationLocals,
+} from '../../common/utils/translation.js'
+import { QueryProductDto } from './dto/query-product.dto.js'
+import { createPaginatedResult, getPaginationParams } from '../../common/utils/pagination.js'
 
 @Injectable()
 export class ProductsService {
@@ -164,19 +171,145 @@ export class ProductsService {
 		}
 	}
 
-	findAll() {
-		return `This action returns all products`
+	async findAll(query: QueryProductDto, locale: Locale, status?: ProductStatus) {
+		const { limit, page, skip, take } = getPaginationParams(query)
+		const locales = getFallbackLocales(locale)
+
+		const where: Prisma.ProductWhereInput = {}
+		if (status) {
+			where.status = status
+		}
+		if (query.type) {
+			where.type = query.type
+		}
+		if (query.search) {
+			where.translations = {
+				some: {
+					locale: { in: locales },
+					name: {
+						contains: query.search.trim(),
+						mode: 'insensitive',
+					},
+				},
+			}
+		}
+
+		const [products, productCount] = await Promise.all([
+			this.prisma.product.findMany({
+				where,
+				skip,
+				take,
+				orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+				include: {
+					translations: {
+						where: {
+							locale: { in: locales },
+						},
+						select: {
+							locale: true,
+							name: true,
+							description: true,
+							metaTitle: true,
+							metaDescription: true,
+						},
+					},
+				},
+			}),
+			this.prisma.product.count({ where }),
+		])
+
+		const items = products.map((product) => {
+			const { translations, ...item } = product
+			const resolvedTranslation = resolveTranslation(translations, locale)
+
+			return {
+				name: resolvedTranslation?.name ?? '',
+				description: resolvedTranslation?.description ?? null,
+				...item,
+				metaTitle: resolvedTranslation?.metaTitle ?? null,
+				metaDescription: resolvedTranslation?.metaDescription ?? null,
+			}
+		})
+		return createPaginatedResult(items, productCount, page, limit)
 	}
 
-	findOne(id: number) {
-		return `This action returns a #${id} product`
+	async findById(id: string, locale: Locale) {
+		const locales = getFallbackLocales(locale)
+
+		const product = await this.prisma.product.findFirst({
+			where: { id },
+			include: {
+				translations: {
+					where: {
+						locale: { in: locales },
+					},
+				},
+			},
+		})
+		if (!product) {
+			throw new NotFoundException({
+				errorCode: COMMON_ERROR_CODE.NOT_FOUND,
+				message: `Product with ID "${id}" not found`,
+			})
+		}
+
+		const { translations, ...item } = product
+		const resolvedTranslation = resolveTranslation(translations, locale)
+		return {
+			name: resolvedTranslation?.name,
+			description: resolvedTranslation?.description,
+			...item,
+			metaTitle: resolvedTranslation?.metaTitle,
+			metaDescription: resolvedTranslation?.metaDescription,
+		}
+	}
+
+	async findBySlug(slug: string, locale: Locale, isAdmin: boolean = false) {
+		const locales = getFallbackLocales(locale)
+		const where: Prisma.ProductWhereInput = { slug }
+		if (!isAdmin) {
+			where.status = ProductStatus.ACTIVE
+		}
+
+		const product = await this.prisma.product.findFirst({
+			where,
+			include: {
+				translations: {
+					where: {
+						locale: { in: locales },
+					},
+				},
+			},
+		})
+		if (!product) {
+			throw new NotFoundException({
+				errorCode: COMMON_ERROR_CODE.NOT_FOUND,
+				message: `Slug "${slug}" not found`,
+			})
+		}
+
+		const { translations, ...item } = product
+		const resolvedTranslation = resolveTranslation(translations, locale)
+		return {
+			name: resolvedTranslation?.name,
+			description: resolvedTranslation?.description,
+			...item,
+			metaTitle: resolvedTranslation?.metaTitle,
+			metaDescription: resolvedTranslation?.metaDescription,
+		}
 	}
 
 	update(id: number, updateProductDto: UpdateProductDto) {
 		return `This action updates a #${id} product`
 	}
 
-	remove(id: number) {
-		return `This action removes a #${id} product`
+	async remove(id: string) {
+		await this.prisma.product.delete({
+			where: { id },
+			select: {
+				id: true,
+				slug: true,
+			},
+		})
 	}
 }

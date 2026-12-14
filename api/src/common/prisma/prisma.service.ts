@@ -1,10 +1,12 @@
 import { PrismaPg } from '@prisma/adapter-pg'
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { PrismaClient } from '../../../generated/prisma/client.js'
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+	private readonly logger = new Logger(PrismaService.name)
+
 	constructor(configService: ConfigService) {
 		const adapter = new PrismaPg({
 			connectionString: configService.getOrThrow<string>('DATABASE_URL'),
@@ -13,8 +15,14 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 	}
 
 	async onModuleInit() {
-		await this.$connect()
-		console.log('Database connected')
+		try {
+			await this.$connect()
+			await this.$queryRaw`SELECT 1`
+			this.logger.log('Database connected')
+		} catch (error) {
+			this.logger.error('Failed to connect to database', String(error))
+			throw error
+		}
 	}
 
 	async onModuleDestroy() {

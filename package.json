@@ -13,7 +13,8 @@
 		"install:all": "pnpm install && pnpm install:api && pnpm install:web",
 		"install:api": "pnpm --dir api install",
 		"install:web": "pnpm --dir web install",
-		"db:generate": "pnpm --dir api exec prisma generate"
+		"db:generate": "pnpm --dir api exec prisma generate",
+		"db:migrate": "pnpm --dir api exec prisma migrate dev"
 	},
 	"keywords": [],
 	"author": "",

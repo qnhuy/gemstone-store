@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common'
+import { Controller, Get, Param } from '@nestjs/common'
 import { GemstoneCuttingStylesService } from './gemstone-cutting-styles.service.js'
 
 @Controller('gemstone-cutting-styles')

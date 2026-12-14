@@ -1,4 +1,11 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common'
+import {
+	ArgumentsHost,
+	Catch,
+	ExceptionFilter,
+	HttpException,
+	HttpStatus,
+	Logger,
+} from '@nestjs/common'
 import { getUniqueErrorMessage, normalizeResponseMessage } from '../utils/response.js'
 import { Request, Response } from 'express'
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client'
@@ -6,6 +13,8 @@ import { COMMON_ERROR_CODE } from '../constants/error-codes.js'
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
+	private readonly logger = new Logger(AllExceptionsFilter.name)
+
 	catch(exception: unknown, host: ArgumentsHost) {
 		const ctx = host.switchToHttp()
 		const request = ctx.getRequest<Request>()
@@ -51,6 +60,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
 					break
 			}
 		}
+
+		this.logger.error(`${request.method} ${request.originalUrl} -> ${String(exception)}`)
 
 		response.status(statusCode).json({
 			success: false,
