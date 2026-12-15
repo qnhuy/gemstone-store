@@ -8,7 +8,7 @@ import { ProductsModule } from './modules/products/products.module.js'
 import { PrismaModule } from './common/prisma/prisma.module.js'
 import { CatalogModule } from './modules/catalog/catalog.module.js'
 import { UploadModule } from './modules/upload/upload.module.js'
-import { CacheModule } from '@nestjs/cache-manager'
+import { AppCacheModule } from './common/cache/cache.module.js'
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule()
 
@@ -23,7 +23,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule()
 			serviceId: 'api',
 		}),
 		ConfigModule.forRoot({ isGlobal: true }),
-		CacheModule.register({ isGlobal: true, ttl: 60_000 }),
+		AppCacheModule,
 		PrismaModule,
 		UsersModule,
 		ProductsModule,

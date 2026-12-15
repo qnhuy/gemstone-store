@@ -45,7 +45,7 @@ export class AdminProduct {
 	async delete(@Param('id', ParseUUIDPipe) id: string) {
 		await this.productService.remove(id)
 		return new ResponsePayload(null, {
-			statusCode: HttpStatus.NO_CONTENT,
+			message: 'Product deleted successfully',
 		})
 	}
 }

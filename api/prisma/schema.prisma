@@ -100,12 +100,12 @@ model GemstoneDetail {
 }
 
 model GemstoneCuttingStyle {
-  id                               String                            @id @default(uuid()) @db.Uuid
-  slug                             String                            @unique
-  createdAt                        DateTime                          @default(now()) @map("created_at")
-  updatedAt                        DateTime                          @updatedAt @map("updated_at")
-  gemstoneDetails                  GemstoneDetail[]
-  gemstoneCuttingStyleTranslations GemstoneCuttingStyleTranslation[]
+  id              String                            @id @default(uuid()) @db.Uuid
+  slug            String                            @unique
+  createdAt       DateTime                          @default(now()) @map("created_at")
+  updatedAt       DateTime                          @updatedAt @map("updated_at")
+  gemstoneDetails GemstoneDetail[]
+  translations    GemstoneCuttingStyleTranslation[]
 
   @@map("gemstone_cutting_styles")
 }
@@ -124,13 +124,13 @@ model GemstoneCuttingStyleTranslation {
 }
 
 model GemstoneShape {
-  id                        String                     @id @default(uuid()) @db.Uuid
-  slug                      String                     @unique
-  illustrationImageUrl      String?                    @map("illustration_image_url")
-  createdAt                 DateTime                   @default(now()) @map("created_at")
-  updatedAt                 DateTime                   @updatedAt @map("updated_at")
-  gemstoneDetails           GemstoneDetail[]
-  gemstoneShapeTranslations GemstoneShapeTranslation[]
+  id                   String                     @id @default(uuid()) @db.Uuid
+  slug                 String                     @unique
+  illustrationImageUrl String?                    @map("illustration_image_url")
+  createdAt            DateTime                   @default(now()) @map("created_at")
+  updatedAt            DateTime                   @updatedAt @map("updated_at")
+  gemstoneDetails      GemstoneDetail[]
+  translations         GemstoneShapeTranslation[]
 
   @@map("gemstone_shapes")
 }
@@ -162,12 +162,12 @@ model JewelryDetail {
 }
 
 model JewelryType {
-  id                      String                   @id @default(uuid()) @db.Uuid
-  slug                    String                   @unique
-  createdAt               DateTime                 @default(now()) @map("created_at")
-  updatedAt               DateTime                 @updatedAt @map("updated_at")
-  jewelryDetails          JewelryDetail[]
-  jewelryTypeTranslations JewelryTypeTranslation[]
+  id             String                   @id @default(uuid()) @db.Uuid
+  slug           String                   @unique
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  updatedAt      DateTime                 @updatedAt @map("updated_at")
+  jewelryDetails JewelryDetail[]
+  translations   JewelryTypeTranslation[]
 
   @@map("jewelry_types")
 }

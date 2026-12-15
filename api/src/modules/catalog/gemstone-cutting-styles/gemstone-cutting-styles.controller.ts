@@ -1,16 +1,16 @@
-import { Controller, Get, Param } from '@nestjs/common'
+import { Controller, Get } from '@nestjs/common'
 import { GemstoneCuttingStylesService } from './gemstone-cutting-styles.service.js'
+import { RequestLocale } from '../../../common/decorators/locale.decorator.js'
+import { Locale } from '../../../../generated/prisma/enums.js'
+import { ResponsePayload } from '../../../common/types/api-response.type.js'
 
 @Controller('gemstone-cutting-styles')
 export class GemstoneCuttingStylesController {
 	constructor(private readonly gemstoneCuttingStylesService: GemstoneCuttingStylesService) {}
-	@Get()
-	findAll() {
-		return this.gemstoneCuttingStylesService.findAll()
-	}
 
-	@Get(':id')
-	findOne(@Param('id') id: string) {
-		return this.gemstoneCuttingStylesService.findOne(+id)
+	@Get()
+	async findAll(@RequestLocale() locale: Locale) {
+		const styles = await this.gemstoneCuttingStylesService.findAll(locale)
+		return new ResponsePayload(styles)
 	}
 }

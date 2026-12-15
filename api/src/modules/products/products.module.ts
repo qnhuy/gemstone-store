@@ -2,11 +2,12 @@ import { Module } from '@nestjs/common'
 import { ProductsService } from './products.service.js'
 import { ProductsController } from './products.controller.js'
 import { AdminProduct } from './admin-products.controller.js'
-import { UploadService } from '../upload/upload.service.js'
+import { ProductsRepository } from './products.repository.js'
+import { UploadModule } from '../upload/upload.module.js'
 
 @Module({
 	controllers: [ProductsController, AdminProduct],
-	providers: [ProductsService],
-	imports: [UploadService],
+	providers: [ProductsService, ProductsRepository],
+	imports: [UploadModule],
 })
 export class ProductsModule {}

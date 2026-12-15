@@ -1,11 +1,10 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common'
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 import {
 	CreateProductDto,
 	CreateProductTranslationDto,
 	CreateProductVariantDto,
 } from './dto/create-product.dto.js'
 import { UpdateProductDto } from './dto/update-product.dto.js'
-import { PrismaService } from '../../common/prisma/prisma.service.js'
 import { Locale, ProductStatus, ProductType } from '../../../generated/prisma/enums.js'
 import { PRODUCT_ERROR_CODE } from './constants/error-codes.js'
 import { resolveUniqueSlug } from '../../common/utils/slug.js'
@@ -20,14 +19,18 @@ import {
 import { QueryProductDto } from './dto/query-product.dto.js'
 import { createPaginatedResult, getPaginationParams } from '../../common/utils/pagination.js'
 import { UploadService } from '../upload/upload.service.js'
-import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager'
+import { CacheService } from '../../common/cache/cache.service.js'
+import { PRODUCT_CACHE_KEY } from './constants/cache-keys.js'
+import { ProductsRepository } from './products.repository.js'
 
 @Injectable()
 export class ProductsService {
+	private readonly logger = new Logger(ProductsService.name)
+
 	constructor(
-		private readonly prisma: PrismaService,
+		private readonly productRepository: ProductsRepository,
 		private readonly uploadService: UploadService,
-		@Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+		private readonly cache: CacheService,
 	) {}
 
 	async create(dto: CreateProductDto) {
@@ -37,13 +40,7 @@ export class ProductsService {
 		const resolvedSlug = await resolveUniqueSlug({
 			customSlug: dto.slug,
 			fallbackName: enTranslation.name,
-			exists: async (slug) =>
-				Boolean(
-					await this.prisma.product.findUnique({
-						where: { slug },
-						select: { id: true },
-					}),
-				),
+			exists: async (slug) => this.productRepository.existsBySlug(slug),
 			allowAutoSuffix: true,
 		})
 
@@ -59,6 +56,7 @@ export class ProductsService {
 			status: dto.status,
 			tier: dto.tier,
 			images: dto.images,
+			origin: dto.origin,
 			translations: {
 				create: dto.translations,
 			},
@@ -75,17 +73,11 @@ export class ProductsService {
 			data.jewelryDetails = { create: dto.jewelryDetails }
 		}
 
-		const newProduct = await this.prisma.product.create({
-			data,
-			include: {
-				translations: true,
-				variants: true,
-				gemstoneDetails: true,
-				jewelryDetails: true,
-			},
-		})
+		const newProduct = await this.productRepository.create(data)
 
-		await this.invalidateProductCache()
+		if (newProduct.status !== ProductStatus.DRAFT) {
+			await this.cache.bumpVersion(PRODUCT_CACHE_KEY.LIST)
+		}
 
 		return newProduct
 	}
@@ -142,24 +134,18 @@ export class ProductsService {
 
 	private async assertCatalogRefsExist(dto: CreateProductDto) {
 		if (dto.type === ProductType.GEMSTONE && dto.gemstoneDetails) {
-			const [cuttingStyle, shape] = await Promise.all([
-				this.prisma.gemstoneCuttingStyle.findUnique({
-					where: { id: dto.gemstoneDetails.cuttingStyleId },
-					select: { id: true },
-				}),
-				this.prisma.gemstoneShape.findUnique({
-					where: { id: dto.gemstoneDetails.shapeId },
-					select: { id: true },
-				}),
+			const [cuttingStyleExists, shapeExists] = await Promise.all([
+				this.productRepository.existsCuttingStyle(dto.gemstoneDetails.cuttingStyleId),
+				this.productRepository.existsShape(dto.gemstoneDetails.shapeId),
 			])
 
-			if (!cuttingStyle) {
+			if (!cuttingStyleExists) {
 				throw new NotFoundException({
 					errorCode: PRODUCT_ERROR_CODE.CUTTING_STYLE_NOT_FOUND,
 					message: 'Gemstone cutting style not found',
 				})
 			}
-			if (!shape) {
+			if (!shapeExists) {
 				throw new NotFoundException({
 					errorCode: PRODUCT_ERROR_CODE.GEMSTONE_SHAPE_NOT_FOUND,
 					message: 'Gemstone shape not found',
@@ -168,10 +154,9 @@ export class ProductsService {
 		}
 
 		if (dto.type === ProductType.JEWELRY && dto.jewelryDetails) {
-			const jewelryType = await this.prisma.jewelryType.findUnique({
-				where: { id: dto.jewelryDetails.jewelryTypeId },
-				select: { id: true },
-			})
+			const jewelryType = await this.productRepository.existsJewelryType(
+				dto.jewelryDetails.jewelryTypeId,
+			)
 			if (!jewelryType) {
 				throw new NotFoundException({
 					errorCode: PRODUCT_ERROR_CODE.JEWELRY_TYPE_NOT_FOUND,
@@ -187,12 +172,16 @@ export class ProductsService {
 		const shouldCache = status === ProductStatus.ACTIVE && !query.search
 
 		if (shouldCache) {
-			const version = await this.getProductListVersion()
-			cacheKey = `products:list:v${version}:${locale}:page${query.page}:limit${query.limit}:type${query.type ?? 'all'}`
-			const cached = await this.cacheManager.get(cacheKey)
-			if (cached) {
-				return cached
-			}
+			const version = await this.cache.getVersion(PRODUCT_CACHE_KEY.LIST)
+			cacheKey = PRODUCT_CACHE_KEY.LIST_BY_PARAMS({
+				version,
+				locale,
+				page,
+				limit,
+				type: query.type,
+			})
+			const cached = await this.cache.get(cacheKey)
+			if (cached) return cached
 		}
 
 		const where: Prisma.ProductWhereInput = {}
@@ -215,29 +204,13 @@ export class ProductsService {
 			}
 		}
 
-		const [products, productCount] = await Promise.all([
-			this.prisma.product.findMany({
-				where,
-				skip,
-				take,
-				orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-				include: {
-					translations: {
-						where: {
-							locale: { in: locales },
-						},
-						select: {
-							locale: true,
-							name: true,
-							description: true,
-							metaTitle: true,
-							metaDescription: true,
-						},
-					},
-				},
-			}),
-			this.prisma.product.count({ where }),
-		])
+		const [products, productCount] = await this.productRepository.findManyAndCount({
+			locales,
+			where,
+			skip,
+			take,
+			isAdmin: !shouldCache,
+		})
 
 		const items = products.map((product) => {
 			const { translations, ...item } = product
@@ -253,24 +226,13 @@ export class ProductsService {
 		})
 		const result = createPaginatedResult(items, productCount, page, limit)
 		if (cacheKey) {
-			await this.cacheManager.set(cacheKey, result, 60_000)
+			await this.cache.set(cacheKey, result, 60_000)
 		}
 		return result
 	}
 
 	async findById(id: string, locale: Locale) {
-		const locales = getFallbackLocales(locale)
-
-		const product = await this.prisma.product.findFirst({
-			where: { id },
-			include: {
-				translations: {
-					where: {
-						locale: { in: locales },
-					},
-				},
-			},
-		})
+		const product = await this.productRepository.findByIdForAdmin(id)
 		if (!product) {
 			throw new NotFoundException({
 				errorCode: COMMON_ERROR_CODE.NOT_FOUND,
@@ -278,59 +240,35 @@ export class ProductsService {
 			})
 		}
 
-		const { translations, ...item } = product
-		const resolvedTranslation = resolveTranslation(translations, locale)
-		return {
-			name: resolvedTranslation?.name,
-			description: resolvedTranslation?.description,
-			...item,
-			metaTitle: resolvedTranslation?.metaTitle,
-			metaDescription: resolvedTranslation?.metaDescription,
-		}
+		return product
 	}
 
-	async findBySlug(slug: string, locale: Locale, isAdmin: boolean = false) {
-		const cacheKey = `products:slug:${locale}:${slug}`
-		const where: Prisma.ProductWhereInput = { slug }
+	async findBySlug(slug: string, locale: Locale) {
+		return this.cache.getOrSet(
+			PRODUCT_CACHE_KEY.BY_SLUG(locale, slug),
+			async () => {
+				const locales = getFallbackLocales(locale)
+				const product = await this.productRepository.findActiveDetailBySlug(slug, locales)
+				if (!product) {
+					throw new NotFoundException({
+						errorCode: COMMON_ERROR_CODE.NOT_FOUND,
+						message: `Slug "${slug}" not found`,
+					})
+				}
 
-		if (!isAdmin) {
-			const cached = await this.cacheManager.get(cacheKey)
-			if (cached) return cached
-			where.status = ProductStatus.ACTIVE
-		}
-
-		const locales = getFallbackLocales(locale)
-		const product = await this.prisma.product.findFirst({
-			where,
-			include: {
-				translations: {
-					where: {
-						locale: { in: locales },
-					},
-				},
+				const { translations, ...item } = product
+				const resolvedTranslation = resolveTranslation(translations, locale)
+				const result = {
+					name: resolvedTranslation?.name,
+					description: resolvedTranslation?.description,
+					...item,
+					metaTitle: resolvedTranslation?.metaTitle,
+					metaDescription: resolvedTranslation?.metaDescription,
+				}
+				return result
 			},
-		})
-		if (!product) {
-			throw new NotFoundException({
-				errorCode: COMMON_ERROR_CODE.NOT_FOUND,
-				message: `Slug "${slug}" not found`,
-			})
-		}
-
-		const { translations, ...item } = product
-		const resolvedTranslation = resolveTranslation(translations, locale)
-		const result = {
-			name: resolvedTranslation?.name,
-			description: resolvedTranslation?.description,
-			...item,
-			metaTitle: resolvedTranslation?.metaTitle,
-			metaDescription: resolvedTranslation?.metaDescription,
-		}
-
-		if (!isAdmin) {
-			await this.cacheManager.set(cacheKey, result)
-		}
-		return result
+			5 * 60_000,
+		)
 	}
 
 	update(id: number, updateProductDto: UpdateProductDto) {
@@ -338,18 +276,10 @@ export class ProductsService {
 	}
 
 	async remove(id: string) {
-		const deleted = await this.prisma.product.delete({
-			where: { id },
-			select: {
-				id: true,
-				slug: true,
-				images: true,
-				variants: {
-					select: { image: true },
-				},
-			},
-		})
-		await this.invalidateProductCache(deleted.slug)
+		const deleted = await this.productRepository.deleteById(id)
+
+		await this.cache.deleteLocalizedKeys((loc) => PRODUCT_CACHE_KEY.BY_SLUG(loc, deleted.slug))
+		await this.cache.bumpVersion(PRODUCT_CACHE_KEY.LIST)
 
 		const imageUrls = [
 			...deleted.images,
@@ -362,24 +292,11 @@ export class ProductsService {
 			.filter((id): id is string => Boolean(id))
 
 		if (publicIds.length > 0) {
-			await Promise.allSettled(publicIds.map((id) => this.uploadService.deleteImage(id)))
-		}
-	}
-
-	private async getProductListVersion(): Promise<number> {
-		const version = await this.cacheManager.get<number>('product:list:version')
-		return version ?? 1
-	}
-
-	private async invalidateProductCache(slug?: string) {
-		const currentVersion = await this.getProductListVersion()
-		await this.cacheManager.set('products:list:version', currentVersion + 1, 0)
-
-		if (slug) {
-			await Promise.all(
-				Object.values(Locale).map((locale) =>
-					this.cacheManager.del(`products:slug:${locale}:${slug}`),
-				),
+			const deletedImages = await Promise.allSettled(
+				publicIds.map((id) => this.uploadService.deleteImage(id)),
+			)
+			this.logger.warn(
+				`Delete cloudinary image failed: ${deletedImages.filter((image) => image.status === 'rejected')}`,
 			)
 		}
 	}

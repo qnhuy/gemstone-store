@@ -23,6 +23,7 @@ import {
 	ProductType,
 } from '../../../../generated/prisma/enums.js'
 import { Type } from 'class-transformer'
+import { Trim } from '../../../common/decorators/trim.decorator.js'
 
 export class CreateProductTranslationDto {
 	@IsEnum(Locale)
@@ -34,18 +35,22 @@ export class CreateProductTranslationDto {
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	description?: string
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	origin?: string
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	metaTitle?: string
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	metaDescription?: string
 }
 
@@ -61,10 +66,12 @@ export class CreateProductVariantDto {
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	currency?: string
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	sku?: string
 
 	@IsOptional()
@@ -74,6 +81,7 @@ export class CreateProductVariantDto {
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	image?: string
 }
 
@@ -90,18 +98,22 @@ export class CreateGemstoneDetailDto {
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	colorGrade?: string
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	treatment?: string
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	certificateLab?: string
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	certificateNumber?: string
 }
 
@@ -119,17 +131,20 @@ export class CreateJewelryDetailDto {
 	chainLengthMm?: number
 
 	@IsString()
+	@Trim()
 	@IsNotEmpty()
 	metalType: string
 
 	@IsOptional()
 	@IsString()
+	@Trim()
 	claspType?: string
 }
 
 export class CreateProductDto {
 	@IsOptional()
 	@IsString()
+	@Trim()
 	slug?: string
 
 	@IsNumber()
@@ -148,6 +163,11 @@ export class CreateProductDto {
 
 	@IsEnum(ProductTier)
 	tier: ProductTier
+
+	@IsString()
+	@Trim()
+	@IsOptional()
+	origin?: string
 
 	@IsArray()
 	@ArrayMinSize(1)

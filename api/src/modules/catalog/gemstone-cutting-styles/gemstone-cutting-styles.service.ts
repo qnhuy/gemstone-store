@@ -35,7 +35,7 @@ export class GemstoneCuttingStylesService {
 		return await this.prisma.gemstoneCuttingStyle.create({
 			data: {
 				slug: resolvedSlug,
-				gemstoneCuttingStyleTranslations: {
+				translations: {
 					create: dto.translations.map((item) => ({
 						locale: item.locale,
 						name: item.name.trim(),
@@ -44,7 +44,7 @@ export class GemstoneCuttingStylesService {
 				},
 			},
 			include: {
-				gemstoneCuttingStyleTranslations: true,
+				translations: true,
 			},
 		})
 	}
